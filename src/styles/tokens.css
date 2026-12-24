@@ -118,29 +118,18 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Aged Saloon Wood Planks + Warm Sepia Vignette */
+/* Aged Saloon Vignette Overlay (Panorama rendered by FrontierBackdrop) */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background-image:
-    radial-gradient(ellipse at 50% 42%, transparent 32%, rgba(20, 11, 6, 0.42) 100%),
-    repeating-linear-gradient(
-      90deg,
-      transparent 0px,
-      transparent 68px,
-      rgba(18, 10, 5, 0.08) 68px,
-      rgba(18, 10, 5, 0.08) 70px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      transparent 0px,
-      transparent 3px,
-      rgba(140, 100, 62, 0.025) 3px,
-      rgba(140, 100, 62, 0.025) 4px
-    );
+  background-image: radial-gradient(
+    ellipse at 50% 42%,
+    transparent 38%,
+    rgba(20, 11, 6, 0.36) 100%
+  );
 }
 
 /* Subtle Film Grain Overlay */
@@ -203,13 +192,18 @@ input:focus-visible {
   outline-offset: 2px;
 }
 
-/* Wheeler Catalogue / Wanted Poster Card Surface */
+/* Wheeler Catalogue / Wanted Poster Card Surface (translucent over frontier panorama) */
 .coaster-surface {
-  background-color: var(--surface-coaster);
+  background-color: rgba(250, 242, 225, 0.9);
+  backdrop-filter: blur(8px);
   border: 2px solid var(--border-strong);
   border-radius: var(--radius-coaster);
   box-shadow: var(--shadow-coaster);
   position: relative;
+}
+
+[data-theme='dark'] .coaster-surface {
+  background-color: rgba(31, 21, 15, 0.86);
 }
 
 .coaster-surface::after {

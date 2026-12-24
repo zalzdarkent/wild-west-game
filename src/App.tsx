@@ -10,6 +10,7 @@ import { GuideOverlay } from './components/GuideOverlay';
 import { WildWestLoader } from './components/WildWestLoader';
 import { WildWestFxCanvas } from './fx/WildWestFxCanvas';
 import { WildWestDecor } from './assets/svg/WildWestDecor';
+import { FrontierBackdrop } from './assets/svg/FrontierBackdrop';
 import { BilliardGame } from './games/cafe-billiard/BilliardGame';
 import { HexaGame } from './games/hexa-territory/HexaGame';
 import { PinballGame } from './games/bounce-pinball/PinballGame';
@@ -36,6 +37,7 @@ export function App() {
 
   return (
     <div className="app-shell">
+      <FrontierBackdrop />
       <WildWestDecor />
       <TopBar
         onGoHome={() => setScreen({ view: 'hub' })}

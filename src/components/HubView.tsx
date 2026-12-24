@@ -59,12 +59,12 @@ export function HubView({ onSelectGame, onOpenGacha }: HubViewProps) {
         <div className="coaster-surface toolbar-panel" data-tour="hub-toolbar">
           <div>
             <h1 className="font-western" style={{ fontSize: 'clamp(1.35rem, 2.8vw, 1.95rem)', lineHeight: 1.2 }}>
-              {state.lang === 'id' ? 'Katalog Meja Wild West' : 'Frontier Saloon Catalogue'}
+              {state.lang === 'id' ? 'Arena Saloon' : 'Frontier Arena'}
             </h1>
             <p style={{ margin: '0.35rem 0 0', color: 'var(--ink-secondary)', fontSize: '0.9rem' }}>
               {state.lang === 'id'
-                ? `${unlockedCount} dari ${GAMES.length} permainan terbuka • Pilih poster untuk mulai.`
-                : `${unlockedCount} of ${GAMES.length} games unlocked • Pick a poster to begin.`}
+                ? `${unlockedCount} dari ${GAMES.length} permainan terbuka • Pilih tantanganmu.`
+                : `${unlockedCount} of ${GAMES.length} games unlocked • Pick your challenge.`}
             </p>
           </div>
 
