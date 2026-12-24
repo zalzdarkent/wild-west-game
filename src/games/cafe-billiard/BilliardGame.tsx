@@ -3,6 +3,7 @@ import { ArrowLeft, RotateCcw } from 'lucide-react';
 import type { Difficulty } from '../../data/games';
 import { useAppStore } from '../../store/AppStore';
 import { sfx } from '../../audio/sfx';
+import { SpotlightTour, type TourStep } from '../../components/SpotlightTour';
 import {
   BILLIARD_HEIGHT,
   BILLIARD_WIDTH,
@@ -18,7 +19,7 @@ interface BilliardGameProps {
 }
 
 export function BilliardGame({ mode, difficulty, onExit }: BilliardGameProps) {
-  const { state, getEquippedSkin, recordGameResult } = useAppStore();
+  const { state, getEquippedSkin, recordGameResult, completeGameTour } = useAppStore();
   const skin = getEquippedSkin('cafe-billiard');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<BilliardEngine | null>(null);
@@ -121,7 +122,7 @@ export function BilliardGame({ mode, difficulty, onExit }: BilliardGameProps) {
           {state.lang === 'id' ? 'Lobi' : 'Lobby'}
         </button>
 
-        <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <div data-tour="billiard-hud" style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
           <div
             className="badge"
             style={{
@@ -153,7 +154,7 @@ export function BilliardGame({ mode, difficulty, onExit }: BilliardGameProps) {
       </div>
 
       {/* Table Canvas Container */}
-      <div className="coaster-surface" style={{ padding: '0.75rem', position: 'relative', overflow: 'hidden' }}>
+      <div className="coaster-surface" data-tour="billiard-canvas" style={{ padding: '0.75rem', position: 'relative', overflow: 'hidden' }}>
         <canvas
           ref={canvasRef}
           onContextMenu={(e) => {
@@ -231,6 +232,7 @@ export function BilliardGame({ mode, difficulty, onExit }: BilliardGameProps) {
       {/* Live Shot Power Bar & Status Strip */}
       <div
         className="coaster-surface"
+        data-tour="billiard-power"
         style={{
           marginTop: '0.75rem',
           padding: '0.7rem 1rem',
@@ -278,6 +280,61 @@ export function BilliardGame({ mode, difficulty, onExit }: BilliardGameProps) {
           </span>
         </div>
       </div>
+
+      <SpotlightTour
+        active={!state.seenGameTours['cafe-billiard']}
+        lang={state.lang}
+        onFinish={() => completeGameTour('cafe-billiard')}
+        steps={
+          (state.lang === 'id'
+            ? [
+                {
+                  selector: '[data-tour="billiard-canvas"]',
+                  section: 'Cafe Billiard 8-Ball',
+                  title: '1. Bidik & Tarik Stik',
+                  desc: 'Arahkan stik ke bola target, lalu tekan & tarik mundur untuk mengatur kekuatan. Arah akan terkunci otomatis saat ditarik!',
+                  gesture: 'drag',
+                },
+                {
+                  selector: '[data-tour="billiard-hud"]',
+                  section: 'Cafe Billiard 8-Ball',
+                  title: '2. Grup Solid vs Stripe',
+                  desc: 'Pantau sisa bola Solid (1–7) dan Stripe (9–15). Masukkan Bola 8 setelah seluruh bola grupmu habis untuk menang!',
+                  gesture: 'tap',
+                },
+                {
+                  selector: '[data-tour="billiard-power"]',
+                  section: 'Cafe Billiard 8-Ball',
+                  title: '3. Indikator Power & Info',
+                  desc: 'Lihat persentase kekuatan pukulan serta info giliran / Ball-in-Hand di sini. Pakai ←/→ (tahan Shift) untuk bidikan halus!',
+                  gesture: 'tap',
+                },
+              ]
+            : [
+                {
+                  selector: '[data-tour="billiard-canvas"]',
+                  section: 'Cafe Billiard 8-Ball',
+                  title: '1. Aim & Pull Back',
+                  desc: 'Point the cue at your target ball, then press & pull back along the stick to charge power. Aim locks automatically while pulling!',
+                  gesture: 'drag',
+                },
+                {
+                  selector: '[data-tour="billiard-hud"]',
+                  section: 'Cafe Billiard 8-Ball',
+                  title: '2. Solids vs Stripes',
+                  desc: 'Track remaining Solids (1–7) and Stripes (9–15). Clear your group first, then pot the 8-Ball cleanly to win!',
+                  gesture: 'tap',
+                },
+                {
+                  selector: '[data-tour="billiard-power"]',
+                  section: 'Cafe Billiard 8-Ball',
+                  title: '3. Power Meter & Status',
+                  desc: 'Monitor shot power and Ball-in-Hand fouls here. Use ←/→ (hold Shift) for micro-adjust aiming!',
+                  gesture: 'tap',
+                },
+              ]) satisfies TourStep[]
+        }
+      />
     </div>
   );
 }

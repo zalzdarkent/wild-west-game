@@ -75,6 +75,7 @@ export function TopBar({ onGoHome, onOpenTopUp }: TopBarProps) {
             ref={starPillRef}
             type="button"
             className="star-pill"
+            data-tour="star-pill"
             onClick={() => {
               sfx.tap();
               onOpenTopUp();

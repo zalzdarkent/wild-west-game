@@ -3,6 +3,7 @@ import { ArrowLeft, Circle, RotateCcw, Trophy } from 'lucide-react';
 import type { Difficulty } from '../../data/games';
 import { useAppStore } from '../../store/AppStore';
 import { sfx } from '../../audio/sfx';
+import { SpotlightTour, type TourStep } from '../../components/SpotlightTour';
 import {
   PINBALL_HEIGHT,
   PINBALL_WIDTH,
@@ -16,7 +17,7 @@ interface PinballGameProps {
 }
 
 export function PinballGame({ difficulty, onExit }: PinballGameProps) {
-  const { state, getEquippedSkin, recordGameResult } = useAppStore();
+  const { state, getEquippedSkin, recordGameResult, completeGameTour } = useAppStore();
   const skin = getEquippedSkin('bounce-pinball');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<PinballEngine | null>(null);
@@ -108,7 +109,7 @@ export function PinballGame({ difficulty, onExit }: PinballGameProps) {
         </button>
       </div>
 
-      <div className="coaster-surface" style={{ padding: '0.75rem', position: 'relative', overflow: 'hidden' }}>
+      <div className="coaster-surface" data-tour="pinball-canvas" style={{ padding: '0.75rem', position: 'relative', overflow: 'hidden' }}>
         <canvas
           ref={canvasRef}
           style={{
@@ -157,7 +158,7 @@ export function PinballGame({ difficulty, onExit }: PinballGameProps) {
       </div>
 
       {/* Tactile Arcade Flipper & Plunger Controls (Mobile + Desktop) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: '0.6rem', marginTop: '0.75rem' }}>
+      <div data-tour="pinball-flippers" style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: '0.6rem', marginTop: '0.75rem' }}>
         <button
           type="button"
           className="btn btn-primary"
@@ -171,6 +172,7 @@ export function PinballGame({ difficulty, onExit }: PinballGameProps) {
 
         <button
           type="button"
+          data-tour="pinball-launch"
           className="btn btn-gold"
           disabled={!hud.inPlunger}
           style={{ touchAction: 'none', userSelect: 'none' }}
@@ -192,6 +194,61 @@ export function PinballGame({ difficulty, onExit }: PinballGameProps) {
           {state.lang === 'id' ? 'Kanan (D)' : 'Right (D)'} ▶
         </button>
       </div>
+
+      <SpotlightTour
+        active={!state.seenGameTours['bounce-pinball']}
+        lang={state.lang}
+        onFinish={() => completeGameTour('bounce-pinball')}
+        steps={
+          (state.lang === 'id'
+            ? [
+                {
+                  selector: '[data-tour="pinball-launch"]',
+                  section: 'Bounce Pinball',
+                  title: '1. Tarik & Lepas Pelontar',
+                  desc: 'Tahan tombol Lontar (atau Spasi) untuk mengisi pegas, lalu lepas untuk meluncurkan bola ke meja!',
+                  gesture: 'tap',
+                },
+                {
+                  selector: '[data-tour="pinball-canvas"]',
+                  section: 'Bounce Pinball',
+                  title: '2. Bumper & Kombo x5',
+                  desc: 'Mantulkan bola ke bumper bulat untuk menaikkan pengganda skor hingga x5. Kamu punya 3 bola setiap ronde.',
+                  gesture: 'tap',
+                },
+                {
+                  selector: '[data-tour="pinball-flippers"]',
+                  section: 'Bounce Pinball',
+                  title: '3. Flipper Kiri & Kanan',
+                  desc: 'Gunakan tombol Kiri/Kanan di layar atau keyboard A/D (panah kiri/kanan) agar bola tidak jatuh!',
+                  gesture: 'tap',
+                },
+              ]
+            : [
+                {
+                  selector: '[data-tour="pinball-launch"]',
+                  section: 'Bounce Pinball',
+                  title: '1. Hold & Release Plunger',
+                  desc: 'Hold Launch (or Space) to compress the spring, then release to shoot the ball into play!',
+                  gesture: 'tap',
+                },
+                {
+                  selector: '[data-tour="pinball-canvas"]',
+                  section: 'Bounce Pinball',
+                  title: '2. Bumpers & x5 Combos',
+                  desc: 'Keep chaining bumper hits to boost your score multiplier up to x5 across 3 balls.',
+                  gesture: 'tap',
+                },
+                {
+                  selector: '[data-tour="pinball-flippers"]',
+                  section: 'Bounce Pinball',
+                  title: '3. Left & Right Flippers',
+                  desc: 'Tap the Left/Right buttons or press A/D (arrow keys) to keep the ball alive!',
+                  gesture: 'tap',
+                },
+              ]) satisfies TourStep[]
+        }
+      />
     </div>
   );
 }

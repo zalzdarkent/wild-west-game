@@ -3,6 +3,7 @@ import { ArrowLeft, RotateCcw } from 'lucide-react';
 import type { Difficulty } from '../../data/games';
 import { useAppStore } from '../../store/AppStore';
 import { sfx } from '../../audio/sfx';
+import { SpotlightTour, type TourStep } from '../../components/SpotlightTour';
 import {
   HEXA_HEIGHT,
   HEXA_WIDTH,
@@ -17,7 +18,7 @@ interface HexaGameProps {
 }
 
 export function HexaGame({ mode, difficulty, onExit }: HexaGameProps) {
-  const { state, getEquippedSkin, recordGameResult } = useAppStore();
+  const { state, getEquippedSkin, recordGameResult, completeGameTour } = useAppStore();
   const skin = getEquippedSkin('hexa-territory');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<HexaEngine | null>(null);
@@ -67,7 +68,7 @@ export function HexaGame({ mode, difficulty, onExit }: HexaGameProps) {
           {state.lang === 'id' ? 'Lobi' : 'Lobby'}
         </button>
 
-        <div className="font-mono-num" style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', fontWeight: 700 }}>
+        <div data-tour="hexa-hud" className="font-mono-num" style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', fontWeight: 700 }}>
           <span
             className="badge"
             style={{
@@ -93,7 +94,7 @@ export function HexaGame({ mode, difficulty, onExit }: HexaGameProps) {
         </button>
       </div>
 
-      <div className="coaster-surface" style={{ padding: '0.75rem', position: 'relative', overflow: 'hidden' }}>
+      <div className="coaster-surface" data-tour="hexa-canvas" style={{ padding: '0.75rem', position: 'relative', overflow: 'hidden' }}>
         <canvas
           ref={canvasRef}
           onPointerMove={(e) => {
@@ -175,6 +176,47 @@ export function HexaGame({ mode, difficulty, onExit }: HexaGameProps) {
           ? 'Klik ubin milikmu → pilih petak hijau (ganda) atau kuning (lompat) untuk merebut ubin lawan di sekitarnya.'
           : 'Select your tile → click a green hex (clone) or gold hex (jump) to convert adjacent enemy tiles.'}
       </p>
+
+      <SpotlightTour
+        active={!state.seenGameTours['hexa-territory']}
+        lang={state.lang}
+        onFinish={() => completeGameTour('hexa-territory')}
+        steps={
+          (state.lang === 'id'
+            ? [
+                {
+                  selector: '[data-tour="hexa-canvas"]',
+                  section: 'Hexa Territory',
+                  title: '1. Ganda (Hijau) & Lompat (Emas)',
+                  desc: 'Klik ubin milikmu lalu pilih petak hijau untuk menggandakan atau emas untuk melompat. Semua ubin lawan di sebelahnya ikut berubah jadi milikmu!',
+                  gesture: 'tap',
+                },
+                {
+                  selector: '[data-tour="hexa-hud"]',
+                  section: 'Hexa Territory',
+                  title: '2. Skor Wilayah & Giliran',
+                  desc: 'Pemain dengan jumlah ubin terbanyak saat papan penuh memenangkan permainan.',
+                  gesture: 'tap',
+                },
+              ]
+            : [
+                {
+                  selector: '[data-tour="hexa-canvas"]',
+                  section: 'Hexa Territory',
+                  title: '1. Clone (Green) & Jump (Gold)',
+                  desc: 'Select your tile and tap a green hex to clone or gold hex to jump. All adjacent enemy tiles flip to your color!',
+                  gesture: 'tap',
+                },
+                {
+                  selector: '[data-tour="hexa-hud"]',
+                  section: 'Hexa Territory',
+                  title: '2. Territory Score & Turn',
+                  desc: 'Hold the most hex tiles when the board fills up to claim victory.',
+                  gesture: 'tap',
+                },
+              ]) satisfies TourStep[]
+        }
+      />
     </div>
   );
 }

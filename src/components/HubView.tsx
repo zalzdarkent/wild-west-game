@@ -56,7 +56,7 @@ export function HubView({ onSelectGame, onOpenGacha }: HubViewProps) {
     <div ref={hubRef} className="container main-content">
       {/* Asymmetric Toolbar + Capsule Gacha Banner */}
       <section className="hub-header-grid" aria-label="Hub Controls">
-        <div className="coaster-surface toolbar-panel">
+        <div className="coaster-surface toolbar-panel" data-tour="hub-toolbar">
           <div>
             <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2.1rem)', lineHeight: 1.15 }}>
               {state.lang === 'id' ? 'Menu Meja Kafe Arcade' : 'Kafe Arcade Tabletop Menu'}
@@ -103,6 +103,7 @@ export function HubView({ onSelectGame, onOpenGacha }: HubViewProps) {
         <button
           type="button"
           className="gacha-banner"
+          data-tour="gacha-banner"
           onClick={() => {
             sfx.tap();
             onOpenGacha();
@@ -156,22 +157,23 @@ export function HubView({ onSelectGame, onOpenGacha }: HubViewProps) {
           </div>
         ) : (
           <div className="games-grid">
-            {filteredGames.map((game) => {
+            {filteredGames.map((game, idx) => {
               const isUnlocked = state.unlockedGameIds.includes(game.id);
               return (
-                <GameCard
-                  key={game.id}
-                  game={game}
-                  isUnlocked={isUnlocked}
-                  highScore={state.highScores[game.id] ?? 0}
-                  onSelect={() => {
-                    if (isUnlocked) {
-                      onSelectGame(game.id);
-                    } else {
-                      onOpenGacha();
-                    }
-                  }}
-                />
+                <div key={game.id} data-tour={idx === 0 ? 'first-game-card' : undefined} style={{ display: 'flex' }}>
+                  <GameCard
+                    game={game}
+                    isUnlocked={isUnlocked}
+                    highScore={state.highScores[game.id] ?? 0}
+                    onSelect={() => {
+                      if (isUnlocked) {
+                        onSelectGame(game.id);
+                      } else {
+                        onOpenGacha();
+                      }
+                    }}
+                  />
+                </div>
               );
             })}
           </div>

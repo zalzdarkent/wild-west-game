@@ -207,9 +207,65 @@ body[data-game-active='true'] .svg-anim-coin {
   .svg-anim-pinball,
   .svg-anim-spin,
   .svg-anim-flip,
-  .svg-anim-coin {
+  .svg-anim-coin,
+  .tour-ripple,
+  .tour-hand-tap,
+  .tour-hand-drag {
     animation: none !important;
     stroke-dashoffset: 0 !important;
     opacity: 1 !important;
   }
+}
+
+/* Interactive Spotlight Tour Pointer & Ripple */
+@keyframes tour-ripple-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.45);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes tour-hand-bob {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  45% {
+    transform: translate(-2px, -4px) scale(0.92);
+  }
+}
+
+@keyframes tour-hand-swipe {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-34px, 14px);
+  }
+}
+
+.tour-ripple {
+  position: absolute;
+  left: 14px;
+  top: 6px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid #f5d37e;
+  background: rgba(245, 211, 126, 0.28);
+  animation: tour-ripple-pulse 1.45s ease-out infinite;
+  pointer-events: none;
+}
+
+.tour-hand-tap {
+  animation: tour-hand-bob 1.45s ease-in-out infinite;
+}
+
+.tour-hand-drag {
+  animation: tour-hand-swipe 1.75s ease-in-out infinite;
 }

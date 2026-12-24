@@ -57,6 +57,7 @@ export function GameCard({ game, isUnlocked, highScore, onSelect }: GameCardProp
       ref={cardRef}
       type="button"
       className={`coaster-surface coaster-card ${!isUnlocked ? 'coaster-card--locked' : ''}`}
+      style={{ width: '100%' }}
       onMouseEnter={handlePointerEnter}
       onMouseLeave={handlePointerLeave}
       onClick={handleClick}

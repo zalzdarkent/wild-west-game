@@ -1,112 +1,78 @@
-import { useRef, useState } from 'react';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
-import { ChevronRight, Sparkles, X } from 'lucide-react';
 import { useAppStore } from '../store/AppStore';
-import { sfx } from '../audio/sfx';
+import { SpotlightTour, type TourStep } from './SpotlightTour';
 
 export function GuideOverlay() {
-  const { state, t, completeGuide } = useAppStore();
-  const [stepIndex, setStepIndex] = useState(0);
-  const overlayRef = useRef<HTMLDivElement>(null);
+  const { state, completeGuide } = useAppStore();
 
-  useGSAP(
-    () => {
-      if (!state.onboardingDone || state.guideDone) return;
-      gsap.from('.guide-card-anim', {
-        y: 16,
-        scale: 0.96,
-        opacity: 0,
-        duration: 0.28,
-        ease: 'power2.out',
-      });
-    },
-    { scope: overlayRef, dependencies: [stepIndex, state.onboardingDone, state.guideDone] }
-  );
-
-  if (!state.onboardingDone || state.guideDone) return null;
-
-  const steps = t.guideSteps;
-  const current = steps[stepIndex] ?? steps[0];
-  const isLast = stepIndex === steps.length - 1;
+  const steps: TourStep[] =
+    state.lang === 'id'
+      ? [
+          {
+            selector: '[data-tour="first-game-card"]',
+            section: 'Menu Utama',
+            title: '1. Cara Buka & Mainkan Game',
+            desc: 'Ketuk kartu coaster game mana saja untuk masuk ke lobinya. Di sana kamu bisa pilih 1P vs AI, 2P Lokal, atau ganti skin!',
+            gesture: 'tap',
+          },
+          {
+            selector: '[data-tour="hub-toolbar"]',
+            section: 'Menu Utama',
+            title: '2. Filter 1P/2P & Pencarian',
+            desc: 'Gunakan filter Semua / 1P / 2P atau kotak pencarian untuk langsung menemukan mini-game favoritmu.',
+            gesture: 'tap',
+          },
+          {
+            selector: '[data-tour="gacha-banner"]',
+            section: 'Menu Utama',
+            title: '3. Mesin Kapsul Gacha',
+            desc: 'Putar Gacha Game (5★) untuk membuka 5 game terkunci tanpa duplikat, atau Gacha Skin (3★) untuk koleksi eksklusif!',
+            gesture: 'tap',
+          },
+          {
+            selector: '[data-tour="star-pill"]',
+            section: 'Menu Utama',
+            title: '4. Dompet Bintang ★ & Top-Up',
+            desc: 'Ketuk saldo Bintang di pojok kanan atas untuk Paket Hemat (6★ = Rp 10.000) atau input jumlah bintang bebas (min 6★).',
+            gesture: 'tap',
+          },
+        ]
+      : [
+          {
+            selector: '[data-tour="first-game-card"]',
+            section: 'Main Menu',
+            title: '1. Open & Play Any Game',
+            desc: 'Tap any game coaster card to enter its lobby. Pick 1P vs AI, 2P Local, difficulty, or swap skins!',
+            gesture: 'tap',
+          },
+          {
+            selector: '[data-tour="hub-toolbar"]',
+            section: 'Main Menu',
+            title: '2. Mode Filter & Search',
+            desc: 'Filter by All / 1P / 2P or search by title to jump straight into your favorite mini-game.',
+            gesture: 'tap',
+          },
+          {
+            selector: '[data-tour="gacha-banner"]',
+            section: 'Main Menu',
+            title: '3. Capsule Gacha Machine',
+            desc: 'Spin Game Gacha (5★) to unlock 5 hidden games with no duplicates, or Skin Gacha (3★) for rare styles!',
+            gesture: 'tap',
+          },
+          {
+            selector: '[data-tour="star-pill"]',
+            section: 'Main Menu',
+            title: '4. Star Wallet ★ & Top-Up',
+            desc: 'Tap your Star balance anytime for the 6★ = Rp 10.000 Starter Pack or custom Star amount (min 6★).',
+            gesture: 'tap',
+          },
+        ];
 
   return (
-    <div className="modal-backdrop" ref={overlayRef} role="dialog" aria-modal="true">
-      <div className="coaster-surface modal-sheet guide-card-anim">
-        <div className="modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Sparkles size={20} color="var(--accent-star)" />
-            <span className="font-mono-num" style={{ fontSize: '0.82rem', color: 'var(--ink-secondary)' }}>
-              {stepIndex + 1} / {steps.length}
-            </span>
-          </div>
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={() => {
-              sfx.tap();
-              setStepIndex(0);
-              completeGuide();
-            }}
-            aria-label={t.guideSkip}
-            style={{ minWidth: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <h2 style={{ fontSize: '1.35rem', marginBottom: '0.5rem' }}>{current.title}</h2>
-        <p style={{ margin: '0 0 1.25rem', color: 'var(--ink-secondary)', maxWidth: '58ch' }}>
-          {current.desc}
-        </p>
-
-        {/* Progress dots */}
-        <div style={{ display: 'flex', gap: '0.45rem', marginBottom: '1.25rem' }}>
-          {steps.map((s, idx) => (
-            <span
-              key={s.title}
-              style={{
-                height: 6,
-                flex: 1,
-                borderRadius: 999,
-                background: idx <= stepIndex ? 'var(--accent-primary)' : 'var(--border-coaster)',
-                transition: 'background-color 0.2s ease',
-              }}
-            />
-          ))}
-        </div>
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem' }}>
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={() => {
-              sfx.tap();
-              setStepIndex(0);
-              completeGuide();
-            }}
-          >
-            {t.guideSkip}
-          </button>
-
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              sfx.tap();
-              if (isLast) {
-                setStepIndex(0);
-                completeGuide();
-              } else {
-                setStepIndex((i) => i + 1);
-              }
-            }}
-          >
-            {isLast ? t.guideDone : t.guideNext}
-            {!isLast && <ChevronRight size={18} />}
-          </button>
-        </div>
-      </div>
-    </div>
+    <SpotlightTour
+      active={state.onboardingDone && !state.guideDone}
+      steps={steps}
+      lang={state.lang}
+      onFinish={completeGuide}
+    />
   );
 }

@@ -35,6 +35,7 @@ export interface AppState {
   sfxEnabled: boolean;
   onboardingDone: boolean;
   guideDone: boolean;
+  seenGameTours: Partial<Record<GameId, boolean>>;
   stars: number;
   topUpHistory: TopUpRecord[];
   unlockedGameIds: GameId[];
@@ -53,6 +54,7 @@ const INITIAL_STATE: AppState = {
   sfxEnabled: true,
   onboardingDone: false,
   guideDone: false,
+  seenGameTours: {},
   stars: 0,
   topUpHistory: [],
   unlockedGameIds: [...DEFAULT_UNLOCKED_GAME_IDS],
@@ -93,6 +95,7 @@ function loadInitialState(): AppState {
         ...(parsed.equippedSkins ?? {}),
       },
       topUpHistory: Array.isArray(parsed.topUpHistory) ? parsed.topUpHistory : [],
+      seenGameTours: parsed.seenGameTours ?? {},
       highScores: parsed.highScores ?? {},
       gamesPlayed: parsed.gamesPlayed ?? {},
     };
@@ -105,6 +108,8 @@ type Action =
   | { type: 'COMPLETE_ONBOARDING'; nickname: string; lang: Language }
   | { type: 'COMPLETE_GUIDE' }
   | { type: 'OPEN_GUIDE' }
+  | { type: 'COMPLETE_GAME_TOUR'; gameId: GameId }
+  | { type: 'OPEN_GAME_TOUR'; gameId: GameId }
   | { type: 'SET_LANG'; lang: Language }
   | { type: 'TOGGLE_THEME' }
   | { type: 'TOGGLE_SFX' }
@@ -128,6 +133,16 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, guideDone: true };
     case 'OPEN_GUIDE':
       return { ...state, guideDone: false };
+    case 'COMPLETE_GAME_TOUR':
+      return {
+        ...state,
+        seenGameTours: { ...state.seenGameTours, [action.gameId]: true },
+      };
+    case 'OPEN_GAME_TOUR':
+      return {
+        ...state,
+        seenGameTours: { ...state.seenGameTours, [action.gameId]: false },
+      };
     case 'SET_LANG':
       return { ...state, lang: action.lang };
     case 'TOGGLE_THEME':
@@ -234,6 +249,8 @@ interface AppStoreContextValue {
   completeOnboarding: (nickname: string, lang: Language) => void;
   completeGuide: () => void;
   openGuide: () => void;
+  completeGameTour: (gameId: GameId) => void;
+  openGameTour: (gameId: GameId) => void;
   setLang: (lang: Language) => void;
   toggleTheme: () => void;
   toggleSfx: () => void;
@@ -296,6 +313,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'COMPLETE_ONBOARDING', nickname, lang }),
       completeGuide: () => dispatch({ type: 'COMPLETE_GUIDE' }),
       openGuide: () => dispatch({ type: 'OPEN_GUIDE' }),
+      completeGameTour: (gameId) => dispatch({ type: 'COMPLETE_GAME_TOUR', gameId }),
+      openGameTour: (gameId) => dispatch({ type: 'OPEN_GAME_TOUR', gameId }),
       setLang: (lang) => dispatch({ type: 'SET_LANG', lang }),
       toggleTheme: () => dispatch({ type: 'TOGGLE_THEME' }),
       toggleSfx: () => dispatch({ type: 'TOGGLE_SFX' }),
