@@ -7,6 +7,9 @@ import { GameLobby } from './components/GameLobby';
 import { TopUpModal } from './components/TopUpModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { GuideOverlay } from './components/GuideOverlay';
+import { WildWestLoader } from './components/WildWestLoader';
+import { WildWestFxCanvas } from './fx/WildWestFxCanvas';
+import { WildWestDecor } from './assets/svg/WildWestDecor';
 import { BilliardGame } from './games/cafe-billiard/BilliardGame';
 import { HexaGame } from './games/hexa-territory/HexaGame';
 import { PinballGame } from './games/bounce-pinball/PinballGame';
@@ -33,6 +36,7 @@ export function App() {
 
   return (
     <div className="app-shell">
+      <WildWestDecor />
       <TopBar
         onGoHome={() => setScreen({ view: 'hub' })}
         onOpenTopUp={() => setTopUpOpen(true)}
@@ -127,6 +131,8 @@ export function App() {
       <TopUpModal open={topUpOpen} onClose={() => setTopUpOpen(false)} />
       <OnboardingModal />
       <GuideOverlay />
+      <WildWestFxCanvas />
+      <WildWestLoader />
     </div>
   );
 }

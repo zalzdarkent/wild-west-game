@@ -62,6 +62,10 @@ export function GameCard({ game, isUnlocked, highScore, onSelect }: GameCardProp
       onMouseLeave={handlePointerLeave}
       onClick={handleClick}
     >
+      <span className="rivet rivet-tl" aria-hidden="true" />
+      <span className="rivet rivet-tr" aria-hidden="true" />
+      <span className="rivet rivet-bl" aria-hidden="true" />
+      <span className="rivet rivet-br" aria-hidden="true" />
       <div className="coaster-top">
         <span className="badge badge-players">
           <Users size={12} aria-hidden="true" />

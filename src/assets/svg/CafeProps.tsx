@@ -9,9 +9,9 @@ export function KafeBrandMark({ className = '' }: { className?: string }) {
     <svg viewBox="0 0 44 44" fill="none" className={className} aria-hidden="true">
       <defs>
         <linearGradient id="brandStarSheen" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#D99B26" />
-          <stop offset="50%" stopColor="#FFE49E" />
-          <stop offset="100%" stopColor="#D99B26" />
+          <stop offset="0%" stopColor="#C98F22" />
+          <stop offset="50%" stopColor="#FFE8A3" />
+          <stop offset="100%" stopColor="#C98F22" />
           <animateTransform
             attributeName="gradientTransform"
             type="translate"
@@ -22,39 +22,26 @@ export function KafeBrandMark({ className = '' }: { className?: string }) {
           />
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="40" height="40" rx="11" fill="#C85A32" />
+      <rect x="2" y="2" width="40" height="40" rx="4" fill="#8C1F1A" stroke="#EAB344" strokeWidth="2" />
       <rect
-        x="5"
-        y="5"
-        width="34"
-        height="34"
-        rx="8"
-        stroke="#F7F1E5"
+        x="5.5"
+        y="5.5"
+        width="33"
+        height="33"
+        rx="2"
+        stroke="#F4E7CF"
+        strokeWidth="1"
+        opacity="0.55"
+      />
+      {/* Brass Sheriff Star */}
+      <path
+        d="M22 9 L25.6 17.5 L34.8 18.2 L27.8 24.1 L29.9 33 L22 28.2 L14.1 33 L16.2 24.1 L9.2 18.2 L18.4 17.5 Z"
+        fill="url(#brandStarSheen)"
+        stroke="#2D1D14"
         strokeWidth="1.2"
-        strokeDasharray="3 3"
-        opacity="0.7"
+        strokeLinejoin="round"
       />
-      {/* Coffee cup + arcade button */}
-      <path d="M13 21 H28 V28 C28 31.5 25 34 20.5 34 C16 34 13 31.5 13 28 V21 Z" fill="#FFFBF2" />
-      <path d="M28 23 C31.5 23 31.5 29 28 29" stroke="#FFFBF2" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx="20.5" cy="27.5" r="3" fill="url(#brandStarSheen)" />
-      {/* Animated steam */}
-      <path
-        d="M17.5 17 C16.5 14.5 19.5 13 18.5 10.5"
-        stroke="#FFFBF2"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        pathLength="1"
-        className="svg-anim-steam"
-      />
-      <path
-        d="M23.5 17 C22.5 14.5 25.5 13 24.5 10.5"
-        stroke="#FFFBF2"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        pathLength="1"
-        className="svg-anim-steam svg-anim-steam-delay"
-      />
+      <circle cx="22" cy="22" r="3.2" fill="#2D1D14" />
     </svg>
   );
 }

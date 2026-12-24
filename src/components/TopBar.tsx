@@ -58,8 +58,8 @@ export function TopBar({ onGoHome, onOpenTopUp }: TopBarProps) {
         >
           <KafeBrandMark className="brand-mark" />
           <div>
-            <div className="brand-title">Kafe Arcade</div>
-            <div className="brand-sub">{t.brandSubtitle}</div>
+            <div className="brand-title">Wild West Arcade</div>
+            <div className="brand-sub">{state.lang === 'id' ? 'Saloon Tabletop Collection' : 'Frontier Tabletop Collection'}</div>
           </div>
         </button>
 

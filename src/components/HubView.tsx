@@ -58,13 +58,13 @@ export function HubView({ onSelectGame, onOpenGacha }: HubViewProps) {
       <section className="hub-header-grid" aria-label="Hub Controls">
         <div className="coaster-surface toolbar-panel" data-tour="hub-toolbar">
           <div>
-            <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2.1rem)', lineHeight: 1.15 }}>
-              {state.lang === 'id' ? 'Menu Meja Kafe Arcade' : 'Kafe Arcade Tabletop Menu'}
+            <h1 className="font-western" style={{ fontSize: 'clamp(1.35rem, 2.8vw, 1.95rem)', lineHeight: 1.2 }}>
+              {state.lang === 'id' ? 'Katalog Meja Wild West' : 'Frontier Saloon Catalogue'}
             </h1>
-            <p style={{ margin: '0.35rem 0 0', color: 'var(--ink-secondary)', fontSize: '0.92rem' }}>
+            <p style={{ margin: '0.35rem 0 0', color: 'var(--ink-secondary)', fontSize: '0.9rem' }}>
               {state.lang === 'id'
-                ? `${unlockedCount} dari ${GAMES.length} mini-game terbuka • Pilih coaster untuk mulai bermain.`
-                : `${unlockedCount} of ${GAMES.length} mini-games unlocked • Pick a coaster to jump in.`}
+                ? `${unlockedCount} dari ${GAMES.length} permainan terbuka • Pilih poster untuk mulai.`
+                : `${unlockedCount} of ${GAMES.length} games unlocked • Pick a poster to begin.`}
             </p>
           </div>
 
@@ -144,6 +144,11 @@ export function HubView({ onSelectGame, onOpenGacha }: HubViewProps) {
           <GachaMachineArt className="gacha-banner-art" />
         </button>
       </section>
+
+      {/* Ornate Frontier Ledger Divider */}
+      <div className="ledger-divider" aria-hidden="true">
+        <span>✦ {state.lang === 'id' ? 'Koleksi Permainan' : 'Game Catalogue'} ✦</span>
+      </div>
 
       {/* Coaster Game Grid */}
       <section aria-label="Mini-Games">

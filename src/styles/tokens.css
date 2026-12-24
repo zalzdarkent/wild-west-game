@@ -1,96 +1,98 @@
 /* ==========================================================================
-   Kafe Arcade Design System Tokens — Cozy Retro Diner & Board Cafe
-   Reference: DESIGN.md
+   Wild West Saloon Arcade — Red Dead Redemption / Frontier Ledger Tokens
+   Reference: WILD_WEST_THEME_SPEC.md
    ========================================================================== */
 
 :root,
 [data-theme='light'] {
-  /* Surfaces */
-  --bg-table: #f7f1e5;
-  --bg-table-grain: #efe5d3;
-  --surface-coaster: #fffbf2;
-  --surface-elevated: #ffffff;
-  --surface-muted: #f2e8d7;
-  --bar-roast: #2c1e18;
-  --bar-roast-subtle: #3d2b22;
+  /* Surfaces — Sunlit Aged Parchment */
+  --bg-table: #efe2c6;
+  --bg-table-grain: #e3cfa6;
+  --surface-coaster: #faf2e1;
+  --surface-elevated: #fffbf0;
+  --surface-muted: #e9d8b8;
+  --bar-roast: #2d1d14;
+  --bar-roast-subtle: #422c1e;
 
-  /* Typography & Ink */
-  --ink-primary: #2a1f1a;
-  --ink-secondary: #6b5b53;
-  --ink-on-dark: #f7f1e5;
-  --ink-on-accent: #fffbf2;
+  /* Ink & Contrast (WCAG AA) */
+  --ink-primary: #2a1c13;
+  --ink-secondary: #68503e;
+  --ink-on-dark: #f4e7cf;
+  --ink-on-accent: #fffbf0;
 
-  /* Borders & Elevation */
-  --border-coaster: #dfd3c0;
-  --border-strong: #c9b99f;
-  --shadow-coaster: 0 4px 14px rgba(44, 30, 24, 0.08), 0 1px 2px rgba(44, 30, 24, 0.06);
-  --shadow-coaster-hover: 0 12px 26px rgba(44, 30, 24, 0.14), 0 2px 6px rgba(44, 30, 24, 0.08);
-  --shadow-modal: 0 24px 60px rgba(24, 15, 10, 0.34);
+  /* Borders & Engraved Depth */
+  --border-coaster: #c4a478;
+  --border-strong: #9c794e;
+  --shadow-coaster: 0 5px 14px rgba(38, 22, 12, 0.14), inset 0 1px 0 rgba(255, 251, 240, 0.7);
+  --shadow-coaster-hover: 0 14px 28px rgba(38, 22, 12, 0.24), inset 0 1px 0 rgba(255, 251, 240, 0.85);
+  --shadow-modal: 0 26px 68px rgba(18, 10, 5, 0.55);
 
-  /* Brand & Semantic Accents */
-  --accent-primary: #c85a32;
-  --accent-primary-hover: #b04a26;
-  --accent-primary-soft: rgba(200, 90, 50, 0.12);
-  --accent-secondary: #5a7d5b;
-  --accent-secondary-hover: #49694a;
-  --accent-secondary-soft: rgba(90, 125, 91, 0.14);
-  --accent-star: #d99b26;
-  --accent-star-soft: rgba(217, 155, 38, 0.16);
-  --danger: #c23b3b;
-  --danger-soft: rgba(194, 59, 59, 0.12);
+  /* RDR Brand & Semantic Accents */
+  --accent-primary: #8c1f1a; /* Crimson Ink / Wax Seal */
+  --accent-primary-hover: #701713;
+  --accent-primary-soft: rgba(140, 31, 26, 0.12);
+  --accent-secondary: #567350; /* Desert Sage Cactus */
+  --accent-secondary-hover: #445c3f;
+  --accent-secondary-soft: rgba(86, 115, 80, 0.16);
+  --accent-star: #c98f22; /* Sheriff Brass Gold */
+  --accent-star-soft: rgba(201, 143, 34, 0.18);
+  --danger: #a93226;
+  --danger-soft: rgba(169, 50, 38, 0.14);
 
   /* Rarity Palette */
-  --rarity-common: #8c7b70;
-  --rarity-rare: #5a7d5b;
-  --rarity-epic: #c85a32;
-  --rarity-legendary: #d99b26;
+  --rarity-common: #7b6654;
+  --rarity-rare: #567350;
+  --rarity-epic: #b84a2c;
+  --rarity-legendary: #c98f22;
 
   /* Typography Stacks */
+  --font-western: 'Rye', 'Fraunces', ui-serif, serif;
   --font-display: 'Fraunces', ui-serif, serif;
   --font-body: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Radii & Spacing */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-coaster: 18px;
-  --radius-pill: 999px;
+  /* Sharp Frontier Radii */
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-coaster: 6px;
+  --radius-pill: 4px;
 }
 
 [data-theme='dark'] {
-  --bg-table: #18120f;
-  --bg-table-grain: #201814;
-  --surface-coaster: #261d18;
-  --surface-elevated: #31251f;
-  --surface-muted: #2d221c;
-  --bar-roast: #120d0b;
-  --bar-roast-subtle: #241b16;
+  /* Surfaces — Midnight Saloon Timber */
+  --bg-table: #1a120d;
+  --bg-table-grain: #261a12;
+  --surface-coaster: #271b14;
+  --surface-elevated: #33241a;
+  --surface-muted: #2e2017;
+  --bar-roast: #120c09;
+  --bar-roast-subtle: #281b14;
 
-  --ink-primary: #f5ead8;
-  --ink-secondary: #b5a599;
-  --ink-on-dark: #f5ead8;
-  --ink-on-accent: #fffbf2;
+  --ink-primary: #f4e7cf;
+  --ink-secondary: #b9a084;
+  --ink-on-dark: #f4e7cf;
+  --ink-on-accent: #fffbf0;
 
-  --border-coaster: #3d2f27;
-  --border-strong: #534036;
-  --shadow-coaster: 0 4px 16px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-coaster-hover: 0 14px 28px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-modal: 0 28px 64px rgba(0, 0, 0, 0.65);
+  --border-coaster: #59412f;
+  --border-strong: #876542;
+  --shadow-coaster: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(234, 179, 68, 0.08);
+  --shadow-coaster-hover: 0 16px 32px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(234, 179, 68, 0.25);
+  --shadow-modal: 0 30px 72px rgba(0, 0, 0, 0.72);
 
-  --accent-primary: #df6f46;
-  --accent-primary-hover: #ea7e56;
-  --accent-primary-soft: rgba(223, 111, 70, 0.16);
-  --accent-secondary: #739e74;
-  --accent-secondary-hover: #83af84;
-  --accent-secondary-soft: rgba(115, 158, 116, 0.18);
+  --accent-primary: #b33229; /* Lantern Crimson */
+  --accent-primary-hover: #c93b31;
+  --accent-primary-soft: rgba(179, 50, 41, 0.2);
+  --accent-secondary: #6e9466;
+  --accent-secondary-hover: #7fa776;
+  --accent-secondary-soft: rgba(110, 148, 102, 0.2);
   --accent-star: #eab344;
-  --accent-star-soft: rgba(234, 179, 68, 0.18);
+  --accent-star-soft: rgba(234, 179, 68, 0.2);
   --danger: #e05a5a;
-  --danger-soft: rgba(224, 90, 90, 0.16);
+  --danger-soft: rgba(224, 90, 90, 0.18);
 
-  --rarity-common: #a6978d;
-  --rarity-rare: #739e74;
-  --rarity-epic: #df6f46;
+  --rarity-common: #a9917d;
+  --rarity-rare: #6e9466;
+  --rarity-epic: #dc643e;
   --rarity-legendary: #eab344;
 }
 
@@ -116,7 +118,7 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Subtle Retro Diner Cafe Tabletop Wood/Cardboard Grain */
+/* Aged Saloon Wood Planks + Warm Sepia Vignette */
 body::before {
   content: '';
   position: fixed;
@@ -124,20 +126,38 @@ body::before {
   pointer-events: none;
   z-index: 0;
   background-image:
-    radial-gradient(circle at 18% 12%, var(--bg-table-grain) 0%, transparent 45%),
-    radial-gradient(circle at 82% 85%, var(--bg-table-grain) 0%, transparent 48%),
+    radial-gradient(ellipse at 50% 42%, transparent 32%, rgba(20, 11, 6, 0.42) 100%),
     repeating-linear-gradient(
       90deg,
       transparent 0px,
-      transparent 38px,
-      rgba(138, 108, 82, 0.03) 38px,
-      rgba(138, 108, 82, 0.03) 40px
+      transparent 68px,
+      rgba(18, 10, 5, 0.08) 68px,
+      rgba(18, 10, 5, 0.08) 70px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 3px,
+      rgba(140, 100, 62, 0.025) 3px,
+      rgba(140, 100, 62, 0.025) 4px
     );
+}
+
+/* Subtle Film Grain Overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.04;
+  background-image: radial-gradient(rgba(255, 240, 200, 0.8) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
 }
 
 #root {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -148,8 +168,13 @@ h2,
 h3,
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   margin: 0;
+}
+
+.font-western {
+  font-family: var(--font-western);
+  letter-spacing: 0.03em;
 }
 
 .font-mono-num {
@@ -174,14 +199,14 @@ button {
 
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid var(--accent-primary);
+  outline: 2px solid var(--accent-star);
   outline-offset: 2px;
 }
 
-/* Coaster Card Base */
+/* Wheeler Catalogue / Wanted Poster Card Surface */
 .coaster-surface {
   background-color: var(--surface-coaster);
-  border: 1.5px solid var(--border-coaster);
+  border: 2px solid var(--border-strong);
   border-radius: var(--radius-coaster);
   box-shadow: var(--shadow-coaster);
   position: relative;
@@ -190,9 +215,30 @@ input:focus-visible {
 .coaster-surface::after {
   content: '';
   position: absolute;
-  inset: 6px;
-  border: 1px dashed var(--border-coaster);
-  border-radius: calc(var(--radius-coaster) - 5px);
+  inset: 4px;
+  border: 1px solid var(--border-coaster);
+  border-radius: calc(var(--radius-coaster) - 2px);
   pointer-events: none;
-  opacity: 0.75;
+  opacity: 0.8;
+}
+
+/* Ornate Horizontal Ledger Divider */
+.ledger-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.25rem 0 1.35rem;
+  color: var(--accent-star);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.ledger-divider::before,
+.ledger-divider::after {
+  content: '';
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
 }
