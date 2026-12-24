@@ -81,14 +81,66 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
   };
 
   return (
-    <div className="container main-content" style={{ maxWidth: `min(900px, max(700px, calc((100dvh - 270px) * ${QD_WIDTH / QD_HEIGHT} + 30px)))` }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <button type="button" className="btn btn-outline" onClick={onExit}>
+    <div
+      style={{
+        position: 'relative',
+        width: '100vw',
+        height: '100dvh',
+        overflow: 'hidden',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '12px',
+        boxSizing: 'border-box',
+      }}
+    >
+      {/* Floating Top HUD */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 14,
+          left: 16,
+          right: 16,
+          zIndex: 10,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '0.5rem',
+          pointerEvents: 'none',
+        }}
+      >
+        <button
+          type="button"
+          className="btn btn-outline"
+          onClick={onExit}
+          style={{
+            pointerEvents: 'auto',
+            background: 'rgba(253, 248, 238, 0.92)',
+            backdropFilter: 'blur(6px)',
+            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.25)',
+          }}
+        >
           <ArrowLeft size={18} />
           {state.lang === 'id' ? 'Lobi' : 'Lobby'}
         </button>
 
-        <div data-tour="qd-hud" className="font-mono-num" style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontWeight: 700 }}>
+        <div
+          data-tour="qd-hud"
+          className="font-mono-num"
+          style={{
+            pointerEvents: 'auto',
+            display: 'flex',
+            gap: '0.5rem',
+            alignItems: 'center',
+            fontWeight: 700,
+            background: 'rgba(253, 248, 238, 0.92)',
+            backdropFilter: 'blur(6px)',
+            padding: '0.4rem 0.75rem',
+            borderRadius: 'var(--radius-md)',
+            border: '1px solid var(--border-subtle)',
+            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.25)',
+          }}
+        >
           <span className="badge badge-lock">
             <Trophy size={13} /> {hud.score}
           </span>
@@ -98,12 +150,35 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
           </span>
         </div>
 
-        <button type="button" className="btn btn-outline" onClick={handleRestart} aria-label="Restart">
+        <button
+          type="button"
+          className="btn btn-outline"
+          onClick={handleRestart}
+          aria-label="Restart"
+          style={{
+            pointerEvents: 'auto',
+            background: 'rgba(253, 248, 238, 0.92)',
+            backdropFilter: 'blur(6px)',
+            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.25)',
+          }}
+        >
           <RotateCcw size={17} />
         </button>
       </div>
 
-      <div className="coaster-surface" data-tour="qd-canvas" style={{ padding: '0.75rem', position: 'relative', overflow: 'hidden' }}>
+      {/* Aspect-ratio-locked full-viewport stage (no stretching) */}
+      <div
+        className="coaster-surface"
+        data-tour="qd-canvas"
+        style={{
+          width: `min(calc(100vw - 24px), calc((100dvh - 24px) * ${QD_WIDTH / QD_HEIGHT}))`,
+          aspectRatio: `${QD_WIDTH} / ${QD_HEIGHT}`,
+          padding: 6,
+          position: 'relative',
+          overflow: 'hidden',
+          boxShadow: '0 18px 48px rgba(15, 10, 6, 0.45)',
+        }}
+      >
         <canvas
           ref={canvasRef}
           onPointerMove={(e) => {
@@ -116,17 +191,16 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
           }}
           style={{
             width: '100%',
-            aspectRatio: `${QD_WIDTH} / ${QD_HEIGHT}`,
+            height: '100%',
             display: 'block',
-            margin: '0 auto',
-            borderRadius: 12,
+            borderRadius: 10,
             touchAction: 'none',
             cursor: 'crosshair',
           }}
         />
 
         {hud.status === 'gameover' && (
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(20, 14, 10, 0.82)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '1.5rem', textAlign: 'center', color: '#FFFBF2' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(20, 14, 10, 0.82)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '1.5rem', textAlign: 'center', color: '#FFFBF2', zIndex: 20 }}>
             <h2 style={{ fontSize: '1.9rem', marginBottom: '0.35rem' }}>
               {state.lang === 'id' ? 'Waktu Habis!' : "Time's Up!"}
             </h2>
@@ -146,9 +220,26 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
         )}
       </div>
 
-      {/* Ammo & Reload Bar */}
-      <div className="coaster-surface" data-tour="qd-reload" style={{ marginTop: '0.75rem', padding: '0.65rem 1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+      {/* Floating Bottom Ammo & Reload Bar */}
+      <div
+        className="coaster-surface"
+        data-tour="qd-reload"
+        style={{
+          position: 'absolute',
+          bottom: 16,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 10,
+          padding: '0.45rem 0.85rem',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '0.85rem',
+          background: 'rgba(253, 248, 238, 0.92)',
+          backdropFilter: 'blur(6px)',
+          boxShadow: '0 6px 20px rgba(20, 14, 10, 0.3)',
+        }}
+      >
+        <div style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
           {Array.from({ length: 6 }).map((_, i) => (
             <Cartridge key={i} spent={i >= hud.ammo} />
           ))}
@@ -159,7 +250,7 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
           className="btn btn-gold"
           disabled={hud.reloading || hud.ammo === 6}
           onClick={() => engineRef.current?.reload()}
-          style={{ minHeight: 40, padding: '0.35rem 1rem' }}
+          style={{ minHeight: 38, padding: '0.3rem 0.9rem' }}
         >
           {hud.reloading
             ? state.lang === 'id' ? 'Mengisi...' : 'Reloading...'

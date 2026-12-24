@@ -9,6 +9,7 @@ import {
   DART_WIDTH,
   DartEngine,
   type DartHudState,
+  type DartRuleMode,
 } from './DartEngine';
 
 interface DartGameProps {
@@ -23,12 +24,15 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<DartEngine | null>(null);
   const recordedRef = useRef(false);
+  const [ruleMode, setRuleMode] = useState<DartRuleMode>('score');
 
   const [hud, setHud] = useState<DartHudState>({
+    ruleMode: 'score',
     p1Score: 0,
     p2Score: 0,
     turn: 1,
     throwsLeft: 6,
+    turnNumber: 1,
     phase: 'aimX',
     lastHitLabel: '',
     status: 'playing',
@@ -39,13 +43,28 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
     if (!canvasRef.current) return;
     recordedRef.current = false;
 
-    const engine = new DartEngine(canvasRef.current, mode, difficulty, skin, (next) => {
-      setHud(next);
-      if (next.status === 'gameover' && !recordedRef.current) {
-        recordedRef.current = true;
-        recordGameResult('saloon-dart-throw', mode === '1P' ? next.p1Score : Math.max(next.p1Score, next.p2Score));
-      }
-    });
+    const engine = new DartEngine(
+      canvasRef.current,
+      mode,
+      difficulty,
+      skin,
+      (next) => {
+        setHud(next);
+        if (next.status === 'gameover' && !recordedRef.current) {
+          recordedRef.current = true;
+          const pts =
+            next.ruleMode === '301'
+              ? next.winner === 1
+                ? 301
+                : Math.max(0, 301 - next.p1Score)
+              : mode === '1P'
+                ? next.p1Score
+                : Math.max(next.p1Score, next.p2Score);
+          recordGameResult('saloon-dart-throw', pts);
+        }
+      },
+      ruleMode
+    );
     engineRef.current = engine;
     engine.start();
 
@@ -61,7 +80,7 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
       engine.stop();
       engineRef.current = null;
     };
-  }, [mode, difficulty, skin, recordGameResult]);
+  }, [mode, difficulty, skin, recordGameResult, ruleMode]);
 
   const handleRestart = () => {
     sfx.tap();
@@ -69,59 +88,236 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
     engineRef.current?.reset();
   };
 
+  const handleSwitchRuleMode = (next: DartRuleMode) => {
+    if (next === ruleMode) return;
+    sfx.tabSwitch();
+    recordedRef.current = false;
+    setRuleMode(next);
+  };
+
+  const promptText =
+    mode === '1P' && hud.turn === 2 && hud.status === 'playing'
+      ? state.lang === 'id'
+        ? 'Giliran AI membidik…'
+        : 'AI is aiming…'
+      : hud.phase === 'aimX'
+        ? state.lang === 'id'
+          ? '1/3 • Tap / Spasi: Kunci HORIZONTAL (X)'
+          : '1/3 • Tap / Space: Lock HORIZONTAL (X)'
+        : hud.phase === 'aimY'
+          ? state.lang === 'id'
+            ? '2/3 • Tap / Spasi: Kunci VERTIKAL (Y)'
+            : '2/3 • Tap / Space: Lock VERTICAL (Y)'
+          : hud.phase === 'power'
+            ? state.lang === 'id'
+              ? '3/3 • Tap / Spasi di ZONA HIJAU untuk lempar!'
+              : '3/3 • Tap / Space in GREEN ZONE to throw!'
+            : hud.lastHitLabel;
+
   return (
-    <div className="container main-content" style={{ maxWidth: 640 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <button type="button" className="btn btn-outline" onClick={onExit}>
+    <div
+      style={{
+        position: 'relative',
+        width: '100vw',
+        height: '100dvh',
+        overflow: 'hidden',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '12px',
+        boxSizing: 'border-box',
+      }}
+    >
+      {/* Floating Top HUD */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 14,
+          left: 16,
+          right: 16,
+          zIndex: 10,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '0.5rem',
+          flexWrap: 'wrap',
+          pointerEvents: 'none',
+        }}
+      >
+        <button
+          type="button"
+          className="btn btn-outline"
+          onClick={onExit}
+          style={{
+            pointerEvents: 'auto',
+            background: 'rgba(28, 20, 15, 0.88)',
+            color: '#FFFBF2',
+            borderColor: 'rgba(217, 164, 65, 0.45)',
+            backdropFilter: 'blur(6px)',
+            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.35)',
+          }}
+        >
           <ArrowLeft size={18} />
           {state.lang === 'id' ? 'Lobi' : 'Lobby'}
         </button>
 
-        <div data-tour="dart-hud" className="font-mono-num" style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontWeight: 700 }}>
-          <span className="badge" style={{ background: hud.turn === 1 ? 'var(--accent-primary)' : 'var(--surface-muted)', color: hud.turn === 1 ? '#FFFBF2' : 'var(--ink-secondary)' }}>
+        <div
+          data-tour="dart-hud"
+          className="font-mono-num"
+          style={{
+            pointerEvents: 'auto',
+            display: 'flex',
+            gap: '0.45rem',
+            alignItems: 'center',
+            fontWeight: 700,
+            background: 'rgba(28, 20, 15, 0.88)',
+            backdropFilter: 'blur(6px)',
+            padding: '0.4rem 0.7rem',
+            borderRadius: 'var(--radius-md)',
+            border: '1px solid rgba(217, 164, 65, 0.45)',
+            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.35)',
+          }}
+        >
+          <span
+            className="badge"
+            style={{
+              background: hud.turn === 1 ? 'var(--accent-primary)' : 'var(--surface-muted)',
+              color: hud.turn === 1 ? '#FFFBF2' : 'var(--ink-secondary)',
+            }}
+          >
             P1: {hud.p1Score}
           </span>
-            <span className="badge" style={{ background: hud.turn === 2 ? 'var(--accent-secondary)' : 'var(--surface-muted)', color: hud.turn === 2 ? '#FFFBF2' : 'var(--ink-secondary)' }}>
-              {mode === '1P' ? 'AI' : 'P2'}: {hud.p2Score}
-            </span>
+          <span
+            className="badge"
+            style={{
+              background: hud.turn === 2 ? 'var(--accent-secondary)' : 'var(--surface-muted)',
+              color: hud.turn === 2 ? '#FFFBF2' : 'var(--ink-secondary)',
+            }}
+          >
+            {mode === '1P' ? 'AI' : 'P2'}: {hud.p2Score}
+          </span>
           <span className="badge badge-lock">
             <Target size={13} /> {hud.throwsLeft}
           </span>
+          {hud.ruleMode === '301' && (
+            <span className="badge badge-score">
+              R{hud.turnNumber}/10
+            </span>
+          )}
         </div>
 
-        <button type="button" className="btn btn-outline" onClick={handleRestart} aria-label="Restart">
-          <RotateCcw size={17} />
-        </button>
+        <div style={{ pointerEvents: 'auto', display: 'flex', gap: '0.45rem', alignItems: 'center' }}>
+          <div
+            className="filter-group"
+            role="group"
+            aria-label="Rule Mode"
+            style={{
+              background: 'rgba(28, 20, 15, 0.88)',
+              borderColor: 'rgba(217, 164, 65, 0.45)',
+              backdropFilter: 'blur(6px)',
+              boxShadow: '0 4px 14px rgba(20, 14, 10, 0.35)',
+            }}
+          >
+            <button
+              type="button"
+              className="filter-pill"
+              aria-pressed={ruleMode === 'score'}
+              onClick={() => handleSwitchRuleMode('score')}
+              style={{ minHeight: 34, padding: '0.25rem 0.65rem', fontSize: '0.8rem' }}
+            >
+              {state.lang === 'id' ? 'Skor 6x' : '6-Dart'}
+            </button>
+            <button
+              type="button"
+              className="filter-pill"
+              aria-pressed={ruleMode === '301'}
+              onClick={() => handleSwitchRuleMode('301')}
+              style={{ minHeight: 34, padding: '0.25rem 0.65rem', fontSize: '0.8rem' }}
+            >
+              301
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={handleRestart}
+            aria-label="Restart"
+            style={{
+              background: 'rgba(28, 20, 15, 0.88)',
+              color: '#FFFBF2',
+              borderColor: 'rgba(217, 164, 65, 0.45)',
+              backdropFilter: 'blur(6px)',
+              boxShadow: '0 4px 14px rgba(20, 14, 10, 0.35)',
+            }}
+          >
+            <RotateCcw size={17} />
+          </button>
+        </div>
       </div>
 
-      <div className="coaster-surface" data-tour="dart-canvas" style={{ padding: '0.75rem', position: 'relative', overflow: 'hidden' }}>
+      {/* Aspect-ratio-locked full-viewport stage (no stretching) */}
+      <div
+        className="coaster-surface"
+        data-tour="dart-canvas"
+        style={{
+          width: `min(calc(100vw - 24px), calc((100dvh - 24px) * ${DART_WIDTH / DART_HEIGHT}))`,
+          aspectRatio: `${DART_WIDTH} / ${DART_HEIGHT}`,
+          padding: 6,
+          position: 'relative',
+          overflow: 'hidden',
+          boxShadow: '0 18px 48px rgba(15, 10, 6, 0.45)',
+        }}
+      >
         <canvas
           ref={canvasRef}
           onPointerDown={() => engineRef.current?.triggerAction()}
           style={{
             width: '100%',
-            maxWidth: DART_WIDTH,
-            aspectRatio: `${DART_WIDTH} / ${DART_HEIGHT}`,
+            height: '100%',
             display: 'block',
-            margin: '0 auto',
-            borderRadius: 12,
+            borderRadius: 10,
             touchAction: 'none',
             cursor: 'pointer',
           }}
         />
 
         {hud.status === 'gameover' && (
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(20, 14, 10, 0.82)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '1.5rem', textAlign: 'center', color: '#FFFBF2' }}>
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'rgba(20, 14, 10, 0.82)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '1.5rem',
+              textAlign: 'center',
+              color: '#FFFBF2',
+              zIndex: 20,
+            }}
+          >
             <h2 style={{ fontSize: '1.85rem', marginBottom: '0.35rem' }}>
               {hud.winner === 0
-                ? state.lang === 'id' ? 'Seri!' : 'Draw!'
+                ? state.lang === 'id'
+                  ? 'Seri!'
+                  : 'Draw!'
                 : mode === '1P'
                   ? hud.winner === 1
-                    ? state.lang === 'id' ? 'Kamu Menang!' : 'You Win!'
-                    : state.lang === 'id' ? 'AI Menang!' : 'AI Wins!'
+                    ? state.lang === 'id'
+                      ? 'Kamu Menang!'
+                      : 'You Win!'
+                    : state.lang === 'id'
+                      ? 'AI Menang!'
+                      : 'AI Wins!'
                   : hud.winner === 1
-                    ? state.lang === 'id' ? 'Pemain 1 Menang!' : 'Player 1 Wins!'
-                    : state.lang === 'id' ? 'Pemain 2 Menang!' : 'Player 2 Wins!'}
+                    ? state.lang === 'id'
+                      ? 'Pemain 1 Menang!'
+                      : 'Player 1 Wins!'
+                    : state.lang === 'id'
+                      ? 'Pemain 2 Menang!'
+                      : 'Player 2 Wins!'}
             </h2>
             <p className="font-mono-num" style={{ fontSize: '1.3rem', color: '#EAB344', margin: '0 0 1.25rem' }}>
               {`P1 ${hud.p1Score} — ${mode === '1P' ? 'AI' : 'P2'} ${hud.p2Score}`}
@@ -139,15 +335,29 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
         )}
       </div>
 
-      <p style={{ textAlign: 'center', fontSize: '0.86rem', color: 'var(--ink-secondary)', marginTop: '0.7rem' }}>
-        {mode === '1P' && hud.turn === 2 && hud.status === 'playing'
-          ? state.lang === 'id' ? 'Giliran AI…' : 'AI is throwing…'
-          : hud.phase === 'aimX'
-          ? state.lang === 'id' ? 'Tap / Spasi untuk mengunci garis HORIZONTAL (X)!' : 'Tap / Space to lock HORIZONTAL (X)!'
-          : hud.phase === 'aimY'
-            ? state.lang === 'id' ? 'Tap / Spasi untuk mengunci VERTIKAL (Y) & lempar arrow!' : 'Tap / Space to lock VERTICAL (Y) & throw!'
-            : hud.lastHitLabel}
-      </p>
+      {/* Floating Bottom Action Hint Pill */}
+      <div
+        className="coaster-surface"
+        style={{
+          position: 'absolute',
+          bottom: 16,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 10,
+          padding: '0.45rem 1rem',
+          background: 'rgba(28, 20, 15, 0.9)',
+          borderColor: 'rgba(217, 164, 65, 0.45)',
+          backdropFilter: 'blur(6px)',
+          boxShadow: '0 6px 20px rgba(20, 14, 10, 0.35)',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          color: '#FFFBF2',
+          whiteSpace: 'nowrap',
+          pointerEvents: 'none',
+        }}
+      >
+        {promptText}
+      </div>
 
       <SpotlightTour
         active={!state.seenGameTours['saloon-dart-throw']}
@@ -159,15 +369,15 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
                 {
                   selector: '[data-tour="dart-canvas"]',
                   section: 'Saloon Dart Throw',
-                  title: '1. Kunci X lalu Y untuk Lempar',
-                  desc: 'Ketuk pertama untuk mengunci garis kiri-kanan, ketuk kedua untuk mengunci atas-bawah dan melempar arrow ke papan!',
+                  title: '1. Kunci X, Y, lalu Tenaga',
+                  desc: 'Ketuk 3 kali (atau tekan Spasi): kunci posisi kiri-kanan (X), tinggi (Y), lalu tahan di zona hijau meter tenaga untuk melempar!',
                   gesture: 'tap',
                 },
                 {
                   selector: '[data-tour="dart-hud"]',
                   section: 'Saloon Dart Throw',
-                  title: '2. Skor & Sisa Lemparan',
-                  desc: 'Incar Bullseye emas (+50) atau ring Double/Triple di 6 lemparan tiap pemain.',
+                  title: '2. Mode Skor 6x & 301',
+                  desc: 'Pilih mode Skor 6x atau mode 301 di pojok kanan atas. Incar Bullseye (+50) atau ring Double/Triple!',
                   gesture: 'tap',
                 },
               ]
@@ -175,15 +385,15 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
                 {
                   selector: '[data-tour="dart-canvas"]',
                   section: 'Saloon Dart Throw',
-                  title: '1. Lock X then Y to Throw',
-                  desc: 'Tap once to lock the horizontal line, tap again to lock vertical height and throw your arrow!',
+                  title: '1. Lock X, Y, then Power',
+                  desc: 'Tap 3 times (or press Space): lock horizontal (X), vertical (Y), then hit the green zone on the power meter to throw!',
                   gesture: 'tap',
                 },
                 {
                   selector: '[data-tour="dart-hud"]',
                   section: 'Saloon Dart Throw',
-                  title: '2. Score & Remaining Arrows',
-                  desc: 'Aim for the Bullseye (+50) or Double/Triple rings across 6 arrows per player.',
+                  title: '2. 6-Dart & 301 Modes',
+                  desc: 'Switch between 6-Dart score mode or 301 countdown in the top-right. Aim for Bullseye (+50) or Double/Triple rings!',
                   gesture: 'tap',
                 },
               ]) satisfies TourStep[]

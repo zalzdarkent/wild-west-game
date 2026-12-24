@@ -38,10 +38,12 @@ export function App() {
     <div className="app-shell">
       <FrontierBackdrop />
       <WildWestDecor />
-      <TopBar
-        onGoHome={() => setScreen({ view: 'hub' })}
-        onOpenTopUp={() => setTopUpOpen(true)}
-      />
+      {screen.view !== 'play' && (
+        <TopBar
+          onGoHome={() => setScreen({ view: 'hub' })}
+          onOpenTopUp={() => setTopUpOpen(true)}
+        />
+      )}
 
       {screen.view === 'hub' && (
         <HubView

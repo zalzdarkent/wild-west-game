@@ -273,9 +273,26 @@ export const sfx = {
     click(0, 2600, 0.4);
   },
   glassBreak() {
-    noise(0.22, 'highpass', 3500, 0.5);
-    for (let i = 0; i < 5; i++) {
-      tone(2200 + Math.random() * 3200, 0.09, 'sine', 0.05, i * 0.022);
+    // Initial crisp glass impact + shatter burst (delayed slightly so it cuts through the gunshot)
+    noise(0.08, 'highpass', 2400, 1.15, 0.015, 5200);
+    noise(0.32, 'highpass', 3800, 0.95, 0.03, 6200);
+    noise(0.16, 'bandpass', 4600, 0.85, 0.06, 2800);
+
+    // Dense crystalline shard pings (main shatter)
+    const mainShards = [2650, 3420, 4180, 4890, 5620, 6350, 7100, 3890, 5240];
+    mainShards.forEach((baseFreq, i) => {
+      const jitter = (Math.random() - 0.5) * 420;
+      const delay = 0.02 + i * 0.018 + Math.random() * 0.012;
+      tone(baseFreq + jitter, 0.11 + Math.random() * 0.06, 'sine', 0.14, delay, baseFreq * 0.92);
+      tone((baseFreq + jitter) * 1.48, 0.06, 'triangle', 0.06, delay);
+    });
+
+    // Trailing falling glass tinkles hitting the wooden shelf
+    for (let i = 0; i < 7; i++) {
+      const delay = 0.16 + i * 0.042 + Math.random() * 0.025;
+      const freq = 3300 + Math.random() * 4200;
+      tone(freq, 0.075, 'sine', 0.095 - i * 0.008, delay, freq * 0.96);
+      noise(0.025, 'highpass', 4500, 0.35, delay);
     }
   },
   woodHit() {
@@ -292,6 +309,42 @@ export const sfx = {
   arrowThud(bullseye: boolean) {
     tone(bullseye ? 640 : 180, 0.08, 'triangle', 0.13, 0, bullseye ? 960 : 85);
     if (bullseye) tone(980, 0.16, 'sine', 0.12, 0.07, 1180);
+  },
+  dartLock(step: 1 | 2 | 3) {
+    const freq = step === 1 ? 2400 : step === 2 ? 3000 : 3600;
+    click(0, freq, 0.45);
+  },
+  dartThrow() {
+    noise(0.14, 'bandpass', 1200, 0.35, 0, 2600);
+    tone(320, 0.08, 'triangle', 0.07, 0, 160);
+  },
+  dartStick(kind: 'normal' | 'double' | 'triple' | 'bullseye' | 'miss' | 'wire') {
+    if (kind === 'miss') {
+      noise(0.08, 'bandpass', 550, 0.6, 0, 260);
+      tone(130, 0.07, 'triangle', 0.12, 0, 70);
+      return;
+    }
+    if (kind === 'wire') {
+      click(0, 4200, 0.55);
+      tone(2600, 0.14, 'sine', 0.09, 0.01, 2100);
+      return;
+    }
+    // Crisp sisal-board thud
+    noise(0.04, 'bandpass', 1400, 0.55, 0, 900);
+    tone(145, 0.075, 'triangle', 0.16, 0, 75);
+    if (kind === 'double') {
+      tone(660, 0.14, 'sine', 0.11, 0.04, 880);
+    } else if (kind === 'triple') {
+      tone(660, 0.12, 'sine', 0.11, 0.04, 880);
+      tone(990, 0.16, 'sine', 0.12, 0.11, 1180);
+    } else if (kind === 'bullseye') {
+      tone(880, 0.22, 'sine', 0.14, 0.03);
+      tone(1320, 0.28, 'sine', 0.13, 0.08);
+    }
+  },
+  dartBust() {
+    tone(210, 0.22, 'sawtooth', 0.11, 0, 90);
+    tone(150, 0.24, 'triangle', 0.1, 0.08, 70);
   },
   victory() {
     tone(523.25, 0.12, 'triangle', 0.12, 0);
