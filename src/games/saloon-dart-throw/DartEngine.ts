@@ -3,6 +3,7 @@ import type { SkinDefinition } from '../../data/skins';
 import { createFixedLoop, setupHiDPICanvas } from '../../engine/gameLoop';
 import { ParticlePool } from '../../engine/particles';
 import { sfx } from '../../audio/sfx';
+import type { CrowdEvent } from '../../components/SaloonCrowdStage';
 
 export const DART_WIDTH = 600;
 export const DART_HEIGHT = 460;
@@ -41,6 +42,7 @@ export interface DartHudState {
   lastHitLabel: string;
   status: 'playing' | 'gameover';
   winner: 0 | 1 | 2;
+  crowdEvent?: CrowdEvent | null;
 }
 
 // Painted art is optional: until files exist in public/assets/ingame/saloon-dart-throw/,
@@ -99,6 +101,8 @@ export class DartEngine {
   private status: 'playing' | 'gameover' = 'playing';
   private winner: 0 | 1 | 2 = 0;
   private aiTimer = 0;
+  private crowdSeq = 0;
+  private lastCrowdEvent: CrowdEvent | null = null;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -338,6 +342,10 @@ export class DartEngine {
     this.lastHitLabel = res.label;
 
     const isBig = res.kind === 'bullseye' || res.kind === 'triple' || res.kind === 'double';
+    this.lastCrowdEvent = {
+      seq: ++this.crowdSeq,
+      kind: res.kind === 'miss' ? 'miss' : isBig ? 'big' : 'hit',
+    };
     this.particles.burst(
       this.targetX,
       this.targetY,
@@ -394,6 +402,7 @@ export class DartEngine {
     if (isBust) {
       sfx.dartBust();
       this.lastHitLabel = 'BUST!';
+      this.lastCrowdEvent = { seq: ++this.crowdSeq, kind: 'miss' };
       this.particles.popup(this.targetX, this.targetY - 16, 'BUST!', '#F87171');
       if (this.turn === 1) {
         this.p1Score = this.turnStartScore;
@@ -479,6 +488,7 @@ export class DartEngine {
       lastHitLabel: this.lastHitLabel,
       status: this.status,
       winner: this.winner,
+      crowdEvent: this.lastCrowdEvent,
     });
   }
 
@@ -732,13 +742,9 @@ export class DartEngine {
     const pal = this.skin.palette;
     ctx.imageSmoothingQuality = 'high';
 
-    // 1. Saloon wall backdrop
-    if (ready(this.art.bg)) {
-      const k = Math.max(DART_WIDTH / this.art.bg.naturalWidth, DART_HEIGHT / this.art.bg.naturalHeight);
-      const w = this.art.bg.naturalWidth * k;
-      const h = this.art.bg.naturalHeight * k;
-      ctx.drawImage(this.art.bg, (DART_WIDTH - w) / 2, (DART_HEIGHT - h) / 2, w, h);
-    } else {
+    // 1. Transparent when bg.jpg is rendered as unified full-page saloon wall
+    ctx.clearRect(0, 0, DART_WIDTH, DART_HEIGHT);
+    if (!ready(this.art.bg)) {
       ctx.fillStyle = pal.surface;
       ctx.fillRect(0, 0, DART_WIDTH, DART_HEIGHT);
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';

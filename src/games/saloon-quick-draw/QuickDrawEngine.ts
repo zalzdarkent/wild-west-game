@@ -3,9 +3,10 @@ import type { SkinDefinition } from '../../data/skins';
 import { createFixedLoop, setupHiDPICanvas } from '../../engine/gameLoop';
 import { ParticlePool } from '../../engine/particles';
 import { sfx } from '../../audio/sfx';
+import type { CrowdEvent } from '../../components/SaloonCrowdStage';
 
-export const QD_WIDTH = 680;
-export const QD_HEIGHT = 420;
+export const QD_WIDTH = 740;
+export const QD_HEIGHT = 416;
 
 type TargetKind = 'bandit' | 'bottle' | 'sheriff';
 
@@ -28,18 +29,19 @@ export interface QuickDrawHudState {
   timeLeft: number;
   reloading: boolean;
   status: 'playing' | 'gameover';
+  crowdEvent?: CrowdEvent | null;
 }
 
 const SLOTS = [
-  // Back shelf
-  { x: 140, y: 150 },
-  { x: 270, y: 150 },
-  { x: 410, y: 150 },
-  { x: 540, y: 150 },
+  // Back shelf (aligned to 16:9 saloon bg)
+  { x: 185, y: 150 },
+  { x: 295, y: 150 },
+  { x: 420, y: 150 },
+  { x: 535, y: 150 },
   // Front bar counter (kept left of the revolver)
-  { x: 150, y: 290 },
-  { x: 290, y: 290 },
-  { x: 430, y: 290 },
+  { x: 195, y: 288 },
+  { x: 345, y: 288 },
+  { x: 490, y: 288 },
 ];
 
 // Painted art is optional: until a file exists, the flat shapes below are drawn instead.
@@ -51,8 +53,8 @@ function loadArt(file: string): HTMLImageElement {
 const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
 
 // Drawn height of each sprite in canvas px; bottom edge sits SPRITE_BASE below the slot centre.
-const SPRITE_H: Record<TargetKind, number> = { bandit: 122, bottle: 112, sheriff: 100 };
-const SPRITE_BASE = 30;
+const SPRITE_H: Record<TargetKind, number> = { bandit: 78, bottle: 68, sheriff: 66 };
+const SPRITE_BASE = 18;
 
 interface Debris {
   img: HTMLImageElement;
@@ -89,17 +91,18 @@ export class QuickDrawEngine {
   private reloading = false;
   private reloadTimer = 0;
   private muzzleFlash = 0;
-  private flashX = 0;
-  private flashY = 0;
   private crosshairX = QD_WIDTH / 2;
   private crosshairY = QD_HEIGHT / 2;
   private shake = 0;
   private recoil = 0;
   private holes: { x: number; y: number }[] = [];
   private debris: Debris[] = [];
+  private crowdSeq = 0;
+  private lastCrowdEvent: CrowdEvent | null = null;
   private art = {
     bg: loadArt('bg.jpg'),
     revolver: loadArt('revolver.png'),
+    muzzleFlash: loadArt('muzzle-flash.png'),
     bandit: loadArt('bandit.png'),
     bottle: loadArt('bottle.png'),
     sheriff: loadArt('sheriff.png'),
@@ -178,12 +181,12 @@ export class QuickDrawEngine {
     }
 
     this.ammo -= 1;
-    this.muzzleFlash = 0.1;
-    this.flashX = x;
-    this.flashY = y;
+    this.muzzleFlash = 0.095;
     this.shake = 0.12;
     this.recoil = 1;
-    this.particles.burst(x, y, 'rgba(225, 214, 196, 0.7)', 5, 35, -90); // smoke drifts up
+    const muzzle = this.getMuzzlePos();
+    // Gunsmoke drifts up from the revolver barrel tip
+    this.particles.burst(muzzle.x, muzzle.y, 'rgba(235, 226, 212, 0.72)', 9, 46, -110);
     sfx.gunshot();
 
     let hitSomething = false;
@@ -195,10 +198,10 @@ export class QuickDrawEngine {
       const img = this.art[tgt.kind];
       const h = SPRITE_H[tgt.kind];
       const inside = ready(img)
-        ? Math.abs(x - tgt.x) <= (h * img.naturalWidth) / img.naturalHeight / 2 + 4 &&
+        ? Math.abs(x - tgt.x) <= ((h * img.naturalWidth) / img.naturalHeight) * 0.46 &&
           y <= drawY + SPRITE_BASE &&
-          y >= drawY + SPRITE_BASE - h - 4
-        : Math.hypot(x - tgt.x, y - drawY) <= tgt.r + 6;
+          y >= drawY + SPRITE_BASE - h
+        : Math.hypot(x - tgt.x, y - drawY) <= tgt.r;
       if (inside) {
         if (ready(img)) this.shatter(img, tgt.x, drawY + SPRITE_BASE - h / 2, h);
         tgt.hit = true;
@@ -210,10 +213,15 @@ export class QuickDrawEngine {
           sfx.error();
           this.particles.burst(tgt.x, drawY, '#C23B3B', 14, 150, 260);
           this.particles.popup(tgt.x, drawY - 18, '-150 FOUL', '#FF8A80');
+          this.lastCrowdEvent = { seq: ++this.crowdSeq, kind: 'miss' };
         } else {
           if (tgt.kind === 'bottle') sfx.glassBreak();
           else sfx.woodHit();
           this.combo = Math.min(8, this.combo + 1);
+          this.lastCrowdEvent = {
+            seq: ++this.crowdSeq,
+            kind: tgt.kind === 'bottle' || this.combo >= 4 ? 'big' : 'hit',
+          };
           const base = tgt.kind === 'bottle' ? 180 : 100;
           const pts = base + (this.combo - 1) * 25;
           this.score += pts;
@@ -241,6 +249,7 @@ export class QuickDrawEngine {
       if (this.holes.length > 12) this.holes.shift();
       this.combo = 0;
       this.particles.burst(x, y, '#D9C5B2', 6, 90, 180);
+      this.lastCrowdEvent = { seq: ++this.crowdSeq, kind: 'miss' };
     }
 
     this.emitHud();
@@ -279,7 +288,32 @@ export class QuickDrawEngine {
       timeLeft: Math.max(0, Math.ceil(this.timeLeft)),
       reloading: this.reloading,
       status: this.status,
+      crowdEvent: this.lastCrowdEvent,
     });
+  }
+
+  private getRevolverTransform(): { x: number; y: number; rot: number; w: number; h: number } {
+    const gun = this.art.revolver;
+    const h = 152;
+    const w = ready(gun) ? (h * gun.naturalWidth) / gun.naturalHeight : 112;
+    const x = QD_WIDTH * 0.8 + (this.crosshairX - QD_WIDTH / 2) * 0.2;
+    const y = QD_HEIGHT + 22 + this.recoil * 16 + (this.reloading ? 54 : 0);
+    const rot = (this.crosshairX / QD_WIDTH - 0.5) * 0.25 + this.recoil * 0.16;
+    return { x, y, rot, w, h };
+  }
+
+  private getMuzzlePos(): { x: number; y: number; rot: number } {
+    const { x, y, rot, w, h } = this.getRevolverTransform();
+    // Barrel tip in local revolver coordinates before rotation
+    const lx = -w * 0.42;
+    const ly = -h * 0.86;
+    const cos = Math.cos(rot);
+    const sin = Math.sin(rot);
+    return {
+      x: x + lx * cos - ly * sin,
+      y: y + lx * sin + ly * cos,
+      rot,
+    };
   }
 
   private spawnTarget(): void {
@@ -374,14 +408,9 @@ export class QuickDrawEngine {
     const pal = this.skin.palette;
 
     ctx.imageSmoothingQuality = 'high'; // sprites are drawn well below source size
+    ctx.clearRect(0, 0, QD_WIDTH, QD_HEIGHT);
     const painted = ready(this.art.bg);
     if (painted) {
-      // cover-fit
-      const { bg } = this.art;
-      const k = Math.max(QD_WIDTH / bg.naturalWidth, QD_HEIGHT / bg.naturalHeight);
-      const w = bg.naturalWidth * k;
-      const h = bg.naturalHeight * k;
-      ctx.drawImage(bg, (QD_WIDTH - w) / 2, (QD_HEIGHT - h) / 2, w, h);
       if (!this.skin.isDefault) {
         ctx.save();
         ctx.globalCompositeOperation = 'soft-light';
@@ -390,7 +419,7 @@ export class QuickDrawEngine {
         ctx.restore();
       }
     } else {
-      // Saloon back wall wood planks
+      // Saloon back wall wood planks (fallback if bg.jpg is missing)
       ctx.fillStyle = pal.surface;
       ctx.fillRect(0, 0, QD_WIDTH, QD_HEIGHT);
       ctx.strokeStyle = 'rgba(0,0,0,0.25)';
@@ -430,7 +459,7 @@ export class QuickDrawEngine {
             if (t.kind === 'sheriff') {
               // the painted badge needs a clear "don't shoot" cue
               ctx.fillStyle = '#A3221F';
-              ctx.font = '800 17px "Outfit", sans-serif';
+              ctx.font = '800 12px "Outfit", sans-serif';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
               ctx.fillText('NO!', t.x, base - h * t.popProgress + h * 0.43);
@@ -536,45 +565,56 @@ export class QuickDrawEngine {
 
     // Revolver in hand: follows the aim, kicks on fire, dips while reloading
     const gun = this.art.revolver;
+    const rev = this.getRevolverTransform();
     if (ready(gun)) {
-      const h = 210;
-      const w = (h * gun.naturalWidth) / gun.naturalHeight;
       ctx.save();
-      ctx.translate(
-        QD_WIDTH * 0.82 + (this.crosshairX - QD_WIDTH / 2) * 0.2,
-        QD_HEIGHT + 36 + this.recoil * 22 + (this.reloading ? 70 : 0)
-      );
-      ctx.rotate((this.crosshairX / QD_WIDTH - 0.5) * 0.25 + this.recoil * 0.16);
-      ctx.drawImage(gun, -w / 2, -h, w, h);
+      ctx.translate(rev.x, rev.y);
+      ctx.rotate(rev.rot);
+      ctx.drawImage(gun, -rev.w / 2, -rev.h, rev.w, rev.h);
       ctx.restore();
     }
 
-    // Muzzle flash burst
+    // Muzzle flash at revolver barrel tip
     if (this.muzzleFlash > 0) {
-      ctx.fillStyle = 'rgba(255, 228, 158, 0.72)';
-      ctx.beginPath();
-      ctx.arc(this.flashX, this.flashY, 28, 0, Math.PI * 2);
-      ctx.fill();
+      const muzzle = this.getMuzzlePos();
+      const flashAlpha = Math.min(1, this.muzzleFlash / 0.095);
+      const flash = this.art.muzzleFlash;
+
+      ctx.save();
+      ctx.globalAlpha = flashAlpha;
+      if (ready(flash)) {
+        const fh = 76;
+        const fw = (fh * flash.naturalWidth) / flash.naturalHeight;
+        ctx.translate(muzzle.x, muzzle.y);
+        ctx.rotate(muzzle.rot);
+        ctx.drawImage(flash, -fw * 0.78, -fh * 0.74, fw, fh);
+      } else {
+        ctx.fillStyle = 'rgba(255, 228, 158, 0.82)';
+        ctx.beginPath();
+        ctx.arc(muzzle.x, muzzle.y, 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     // Crosshair sight
     if (this.status === 'playing') {
       ctx.beginPath();
-      ctx.arc(this.crosshairX, this.crosshairY, 16, 0, Math.PI * 2);
-      ctx.moveTo(this.crosshairX - 24, this.crosshairY);
-      ctx.lineTo(this.crosshairX - 9, this.crosshairY);
-      ctx.moveTo(this.crosshairX + 9, this.crosshairY);
-      ctx.lineTo(this.crosshairX + 24, this.crosshairY);
-      ctx.moveTo(this.crosshairX, this.crosshairY - 24);
-      ctx.lineTo(this.crosshairX, this.crosshairY - 9);
-      ctx.moveTo(this.crosshairX, this.crosshairY + 9);
-      ctx.lineTo(this.crosshairX, this.crosshairY + 24);
+      ctx.arc(this.crosshairX, this.crosshairY, 9, 0, Math.PI * 2);
+      ctx.moveTo(this.crosshairX - 14, this.crosshairY);
+      ctx.lineTo(this.crosshairX - 5, this.crosshairY);
+      ctx.moveTo(this.crosshairX + 5, this.crosshairY);
+      ctx.lineTo(this.crosshairX + 14, this.crosshairY);
+      ctx.moveTo(this.crosshairX, this.crosshairY - 14);
+      ctx.lineTo(this.crosshairX, this.crosshairY - 5);
+      ctx.moveTo(this.crosshairX, this.crosshairY + 5);
+      ctx.lineTo(this.crosshairX, this.crosshairY + 14);
       // dark rim first so the sight reads on light wood
-      ctx.strokeStyle = 'rgba(20, 10, 4, 0.8)';
-      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(20, 10, 4, 0.82)';
+      ctx.lineWidth = 3.5;
       ctx.stroke();
       ctx.strokeStyle = '#FFF3D6';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
     }
 

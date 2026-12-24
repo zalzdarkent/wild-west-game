@@ -3,6 +3,7 @@ import { ArrowLeft, RotateCcw, Timer, Trophy } from 'lucide-react';
 import type { Difficulty } from '../../data/games';
 import { useAppStore } from '../../store/AppStore';
 import { preloadQuickDrawSfx, sfx } from '../../audio/sfx';
+import { SaloonCrowdStage } from '../../components/SaloonCrowdStage';
 import { SpotlightTour, type TourStep } from '../../components/SpotlightTour';
 import {
   QD_HEIGHT,
@@ -81,18 +82,10 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
   };
 
   return (
-    <div
-      style={{
-        position: 'relative',
-        width: '100vw',
-        height: '100dvh',
-        overflow: 'hidden',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '12px',
-        boxSizing: 'border-box',
-      }}
+    <SaloonCrowdStage
+      bgUrl="/assets/ingame/quick-draw/bg.jpg"
+      event={hud.crowdEvent}
+      lang={state.lang}
     >
       {/* Floating Top HUD */}
       <div
@@ -115,9 +108,11 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
           onClick={onExit}
           style={{
             pointerEvents: 'auto',
-            background: 'rgba(253, 248, 238, 0.92)',
+            background: 'rgba(28, 20, 15, 0.88)',
+            color: '#FFFBF2',
+            borderColor: 'rgba(217, 164, 65, 0.45)',
             backdropFilter: 'blur(6px)',
-            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.25)',
+            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.35)',
           }}
         >
           <ArrowLeft size={18} />
@@ -133,12 +128,12 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
             gap: '0.5rem',
             alignItems: 'center',
             fontWeight: 700,
-            background: 'rgba(253, 248, 238, 0.92)',
+            background: 'rgba(28, 20, 15, 0.88)',
             backdropFilter: 'blur(6px)',
             padding: '0.4rem 0.75rem',
             borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-subtle)',
-            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.25)',
+            border: '1px solid rgba(217, 164, 65, 0.45)',
+            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.35)',
           }}
         >
           <span className="badge badge-lock">
@@ -157,26 +152,28 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
           aria-label="Restart"
           style={{
             pointerEvents: 'auto',
-            background: 'rgba(253, 248, 238, 0.92)',
+            background: 'rgba(28, 20, 15, 0.88)',
+            color: '#FFFBF2',
+            borderColor: 'rgba(217, 164, 65, 0.45)',
             backdropFilter: 'blur(6px)',
-            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.25)',
+            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.35)',
           }}
         >
           <RotateCcw size={17} />
         </button>
       </div>
 
-      {/* Aspect-ratio-locked full-viewport stage (no stretching) */}
+      {/* Unified Cover-Locked Transparent Stage (aligns 1:1 with saloon bg) */}
       <div
-        className="coaster-surface"
         data-tour="qd-canvas"
         style={{
-          width: `min(calc(100vw - 24px), calc((100dvh - 24px) * ${QD_WIDTH / QD_HEIGHT}))`,
+          position: 'fixed',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: `max(100vw, calc(100dvh * ${QD_WIDTH / QD_HEIGHT}))`,
           aspectRatio: `${QD_WIDTH} / ${QD_HEIGHT}`,
-          padding: 6,
-          position: 'relative',
           overflow: 'hidden',
-          boxShadow: '0 18px 48px rgba(15, 10, 6, 0.45)',
         }}
       >
         <canvas
@@ -193,7 +190,6 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
             width: '100%',
             height: '100%',
             display: 'block',
-            borderRadius: 10,
             touchAction: 'none',
             cursor: 'crosshair',
           }}
@@ -222,7 +218,6 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
 
       {/* Floating Bottom Ammo & Reload Bar */}
       <div
-        className="coaster-surface"
         data-tour="qd-reload"
         style={{
           position: 'absolute',
@@ -230,13 +225,15 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 10,
-          padding: '0.45rem 0.85rem',
+          padding: '0.45rem 0.9rem',
+          borderRadius: 'var(--radius-md)',
+          border: '1px solid rgba(217, 164, 65, 0.45)',
           display: 'flex',
           alignItems: 'center',
           gap: '0.85rem',
-          background: 'rgba(253, 248, 238, 0.92)',
+          background: 'rgba(28, 20, 15, 0.9)',
           backdropFilter: 'blur(6px)',
-          boxShadow: '0 6px 20px rgba(20, 14, 10, 0.3)',
+          boxShadow: '0 6px 20px rgba(20, 14, 10, 0.4)',
         }}
       >
         <div style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
@@ -298,6 +295,6 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
               ]) satisfies TourStep[]
         }
       />
-    </div>
+    </SaloonCrowdStage>
   );
 }

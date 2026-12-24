@@ -3,6 +3,7 @@ import { ArrowLeft, RotateCcw, Target } from 'lucide-react';
 import type { Difficulty } from '../../data/games';
 import { useAppStore } from '../../store/AppStore';
 import { sfx } from '../../audio/sfx';
+import { SaloonCrowdStage } from '../../components/SaloonCrowdStage';
 import { SpotlightTour, type TourStep } from '../../components/SpotlightTour';
 import {
   DART_HEIGHT,
@@ -115,18 +116,10 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
             : hud.lastHitLabel;
 
   return (
-    <div
-      style={{
-        position: 'relative',
-        width: '100vw',
-        height: '100dvh',
-        overflow: 'hidden',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '12px',
-        boxSizing: 'border-box',
-      }}
+    <SaloonCrowdStage
+      bgUrl="/assets/ingame/saloon-dart-throw/bg.jpg"
+      event={hud.crowdEvent}
+      lang={state.lang}
     >
       {/* Floating Top HUD */}
       <div
@@ -256,17 +249,14 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
         </div>
       </div>
 
-      {/* Aspect-ratio-locked full-viewport stage (no stretching) */}
+      {/* Borderless Transparent Stage (dartboard hangs directly on saloon wall) */}
       <div
-        className="coaster-surface"
         data-tour="dart-canvas"
         style={{
           width: `min(calc(100vw - 24px), calc((100dvh - 24px) * ${DART_WIDTH / DART_HEIGHT}))`,
           aspectRatio: `${DART_WIDTH} / ${DART_HEIGHT}`,
-          padding: 6,
           position: 'relative',
           overflow: 'hidden',
-          boxShadow: '0 18px 48px rgba(15, 10, 6, 0.45)',
         }}
       >
         <canvas
@@ -399,6 +389,6 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
               ]) satisfies TourStep[]
         }
       />
-    </div>
+    </SaloonCrowdStage>
   );
 }

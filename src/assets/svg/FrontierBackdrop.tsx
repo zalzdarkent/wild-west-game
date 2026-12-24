@@ -36,8 +36,8 @@ export function FrontierBackdrop() {
             objectFit: 'cover',
             display: 'block',
             filter: isDark
-              ? 'brightness(0.45) sepia(0.35) contrast(1.08)'
-              : 'brightness(0.88) sepia(0.28) contrast(1.04)',
+              ? 'brightness(0.56) sepia(0.15) contrast(1.06)'
+              : 'brightness(0.92) sepia(0.1) contrast(1.03)',
           }}
         />
       ) : (
