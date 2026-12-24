@@ -618,25 +618,37 @@
 }
 
 .tabs-bar {
-  display: flex;
-  gap: 0.4rem;
-  border-bottom: 2px solid var(--border-strong);
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem 0;
+  background: var(--surface-coaster);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-coaster);
+  box-shadow: var(--shadow-coaster);
   margin-bottom: 1.25rem;
   position: relative;
 }
 
 .tab-btn {
-  padding: 0.65rem 1.25rem;
-  font-weight: 800;
-  font-size: 0.86rem;
+  padding: 0.6rem 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-secondary);
+  color: var(--ink-primary);
+  opacity: 0.72;
   border-bottom: 3px solid transparent;
   margin-bottom: -2px;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.tab-btn:hover {
+  opacity: 1;
 }
 
 .tab-btn[aria-selected='true'] {
+  opacity: 1;
   color: var(--accent-primary);
   border-bottom-color: var(--accent-primary);
 }

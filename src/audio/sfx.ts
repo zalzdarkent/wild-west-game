@@ -304,11 +304,28 @@ export const sfx = {
     tone(1975, 0.38, 'sine', 0.07);
   },
   arrowRelease() {
-    tone(360, 0.1, 'triangle', 0.1, 0, 150);
+    // Bowstring twang + air whoosh
+    tone(220, 0.18, 'triangle', 0.13, 0, 90);
+    noise(0.06, 'highpass', 2000, 0.45);
+    noise(0.32, 'bandpass', 1800, 0.18, 0.04, 700);
   },
   arrowThud(bullseye: boolean) {
-    tone(bullseye ? 640 : 180, 0.08, 'triangle', 0.13, 0, bullseye ? 960 : 85);
-    if (bullseye) tone(980, 0.16, 'sine', 0.12, 0.07, 1180);
+    // Straw target impact thud
+    noise(0.12, 'lowpass', 900, 0.75, 0, 250);
+    tone(125, 0.09, 'triangle', 0.15, 0, 60);
+    if (bullseye) {
+      tone(1318, 0.45, 'sine', 0.13, 0.02);
+      tone(1975, 0.35, 'sine', 0.09, 0.06);
+    }
+  },
+  arrowMissGround() {
+    noise(0.15, 'lowpass', 400, 0.65, 0, 140);
+    tone(95, 0.1, 'triangle', 0.1, 0, 50);
+  },
+  balloonPop() {
+    noise(0.05, 'highpass', 1500, 0.85, 0, 3200);
+    tone(520, 0.08, 'sine', 0.12, 0.02, 880);
+    tone(880, 0.14, 'sine', 0.11, 0.07, 1180);
   },
   dartLock(step: 1 | 2 | 3) {
     const freq = step === 1 ? 2400 : step === 2 ? 3000 : 3600;

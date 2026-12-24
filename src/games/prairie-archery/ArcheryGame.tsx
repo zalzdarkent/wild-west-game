@@ -3,6 +3,7 @@ import { ArrowLeft, RotateCcw, Trophy, Wind } from 'lucide-react';
 import type { Difficulty } from '../../data/games';
 import { useAppStore } from '../../store/AppStore';
 import { sfx } from '../../audio/sfx';
+import { SaloonCrowdStage } from '../../components/SaloonCrowdStage';
 import { SpotlightTour, type TourStep } from '../../components/SpotlightTour';
 import {
   ARCHERY_HEIGHT,
@@ -26,10 +27,12 @@ export function ArcheryGame({ difficulty, onExit }: ArcheryGameProps) {
   const [hud, setHud] = useState<ArcheryHudState>({
     score: 0,
     arrowsLeft: 8,
+    round: 1,
     wind: 0,
     powerPct: 0,
     status: 'playing',
     lastHit: '',
+    crowdEvent: null,
   });
 
   useEffect(() => {
@@ -62,14 +65,63 @@ export function ArcheryGame({ difficulty, onExit }: ArcheryGameProps) {
   };
 
   return (
-    <div className="container main-content" style={{ maxWidth: 820 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <button type="button" className="btn btn-outline" onClick={onExit}>
+    <SaloonCrowdStage
+      bgUrl="/assets/ingame/prairie-archery/bg.jpg"
+      event={hud.crowdEvent}
+      lang={state.lang}
+      crowdMode="prairie"
+    >
+      {/* Floating Top HUD */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 14,
+          left: 16,
+          right: 16,
+          zIndex: 10,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '0.5rem',
+          flexWrap: 'wrap',
+          pointerEvents: 'none',
+        }}
+      >
+        <button
+          type="button"
+          className="btn btn-outline"
+          onClick={onExit}
+          style={{
+            pointerEvents: 'auto',
+            background: 'rgba(28, 20, 15, 0.88)',
+            color: '#FFFBF2',
+            borderColor: 'rgba(217, 164, 65, 0.45)',
+            backdropFilter: 'blur(6px)',
+            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.35)',
+          }}
+        >
           <ArrowLeft size={18} />
           {state.lang === 'id' ? 'Lobi' : 'Lobby'}
         </button>
 
-        <div data-tour="archery-hud" className="font-mono-num" style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontWeight: 700, flexWrap: 'wrap' }}>
+        <div
+          data-tour="archery-hud"
+          className="font-mono-num"
+          style={{
+            pointerEvents: 'auto',
+            display: 'flex',
+            gap: '0.5rem',
+            alignItems: 'center',
+            fontWeight: 700,
+            flexWrap: 'wrap',
+            background: 'rgba(28, 20, 15, 0.88)',
+            backdropFilter: 'blur(6px)',
+            padding: '0.4rem 0.75rem',
+            borderRadius: 'var(--radius-md)',
+            border: '1px solid rgba(217, 164, 65, 0.45)',
+            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.35)',
+          }}
+        >
           <span className="badge badge-lock">
             <Trophy size={13} /> {hud.score}
           </span>
@@ -79,14 +131,42 @@ export function ArcheryGame({ difficulty, onExit }: ArcheryGameProps) {
           <span className="badge badge-score">
             {state.lang === 'id' ? `Panah: ${hud.arrowsLeft}` : `Arrows: ${hud.arrowsLeft}`}
           </span>
+          <span className="badge badge-score">
+            R{hud.round}/4
+          </span>
         </div>
 
-        <button type="button" className="btn btn-outline" onClick={handleRestart} aria-label="Restart">
+        <button
+          type="button"
+          className="btn btn-outline"
+          onClick={handleRestart}
+          aria-label="Restart"
+          style={{
+            pointerEvents: 'auto',
+            background: 'rgba(28, 20, 15, 0.88)',
+            color: '#FFFBF2',
+            borderColor: 'rgba(217, 164, 65, 0.45)',
+            backdropFilter: 'blur(6px)',
+            boxShadow: '0 4px 14px rgba(20, 14, 10, 0.35)',
+          }}
+        >
           <RotateCcw size={17} />
         </button>
       </div>
 
-      <div className="coaster-surface" data-tour="archery-canvas" style={{ padding: '0.75rem', position: 'relative', overflow: 'hidden' }}>
+      {/* Unified Cover-Locked Transparent Stage (aligns 1:1 with prairie bg) */}
+      <div
+        data-tour="archery-canvas"
+        style={{
+          position: 'fixed',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: `max(100vw, calc(100dvh * ${ARCHERY_WIDTH / ARCHERY_HEIGHT}))`,
+          aspectRatio: `${ARCHERY_WIDTH} / ${ARCHERY_HEIGHT}`,
+          overflow: 'hidden',
+        }}
+      >
         <canvas
           ref={canvasRef}
           onPointerDown={(e) => {
@@ -99,18 +179,15 @@ export function ArcheryGame({ difficulty, onExit }: ArcheryGameProps) {
           }}
           style={{
             width: '100%',
-            maxWidth: ARCHERY_WIDTH,
-            aspectRatio: `${ARCHERY_WIDTH} / ${ARCHERY_HEIGHT}`,
+            height: '100%',
             display: 'block',
-            margin: '0 auto',
-            borderRadius: 12,
             touchAction: 'none',
             cursor: 'grab',
           }}
         />
 
         {hud.status === 'gameover' && (
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(20, 14, 10, 0.82)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '1.5rem', textAlign: 'center', color: '#FFFBF2' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(20, 14, 10, 0.82)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '1.5rem', textAlign: 'center', color: '#FFFBF2', zIndex: 20 }}>
             <h2 style={{ fontSize: '1.9rem', marginBottom: '0.35rem' }}>
               {state.lang === 'id' ? 'Panahan Selesai!' : 'Archery Complete!'}
             </h2>
@@ -130,13 +207,36 @@ export function ArcheryGame({ difficulty, onExit }: ArcheryGameProps) {
         )}
       </div>
 
-      <div className="coaster-surface" style={{ marginTop: '0.75rem', padding: '0.65rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-        <span style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
+      {/* Floating Bottom Power & Hint Pill */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 16,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 10,
+          padding: '0.45rem 1rem',
+          borderRadius: 'var(--radius-md)',
+          border: '1px solid rgba(217, 164, 65, 0.45)',
+          background: 'rgba(28, 20, 15, 0.9)',
+          backdropFilter: 'blur(6px)',
+          boxShadow: '0 6px 20px rgba(20, 14, 10, 0.4)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '0.85rem',
+          color: '#FFFBF2',
+          fontSize: '0.86rem',
+          fontWeight: 600,
+          pointerEvents: 'none',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        <span>
           {state.lang === 'id'
-            ? 'Tekan & tarik mundur untuk mengatur sudut + tenaga busur, lalu lepas!'
-            : 'Press & pull back to adjust bow angle and tension, then release!'}
+            ? 'Tarik mundur untuk bidik & atur tenaga, lalu lepas!'
+            : 'Pull back to aim & draw bow, then release!'}
         </span>
-        <span className="font-mono-num" style={{ fontWeight: 700, color: 'var(--accent-primary)' }}>
+        <span className="font-mono-num" style={{ fontWeight: 800, color: '#EAB344' }}>
           POWER {hud.powerPct}%
         </span>
       </div>
@@ -151,15 +251,15 @@ export function ArcheryGame({ difficulty, onExit }: ArcheryGameProps) {
                 {
                   selector: '[data-tour="archery-canvas"]',
                   section: 'Prairie Archery',
-                  title: '1. Tarik Tali Busur & Bidik',
-                  desc: 'Tekan & tarik mundur di layar untuk mengatur sudut serta kekuatan. Lepas untuk melesatkan anak panah!',
+                  title: '1. Tarik Busur & Bidik Angin',
+                  desc: 'Tekan & tarik mundur untuk mengatur sudut dan tenaga. Perhatikan bendera angin! Tiap 2 panah target makin jauh.',
                   gesture: 'drag',
                 },
                 {
                   selector: '[data-tour="archery-hud"]',
                   section: 'Prairie Archery',
-                  title: '2. Cek Arah Angin & Sisa Panah',
-                  desc: 'Angin padang rumput berubah setiap tembakan dan akan membelokkan lintasan anak panah.',
+                  title: '2. Balon Bonus (+1 Panah)',
+                  desc: 'Tembak balon yang melintas untuk +50 poin dan tambahan +1 anak panah!',
                   gesture: 'tap',
                 },
               ]
@@ -167,20 +267,20 @@ export function ArcheryGame({ difficulty, onExit }: ArcheryGameProps) {
                 {
                   selector: '[data-tour="archery-canvas"]',
                   section: 'Prairie Archery',
-                  title: '1. Draw the Bow & Aim',
-                  desc: 'Press and pull back to control angle and draw power. Release to loose your arrow!',
+                  title: '1. Draw Bow & Read the Wind',
+                  desc: 'Press & pull back to set angle and tension. Watch the wind flag! Every 2 arrows the target moves farther.',
                   gesture: 'drag',
                 },
                 {
                   selector: '[data-tour="archery-hud"]',
                   section: 'Prairie Archery',
-                  title: '2. Watch the Wind & Arrows',
-                  desc: 'Prairie wind shifts every shot and curves your arrow mid-flight.',
+                  title: '2. Bonus Balloons (+1 Arrow)',
+                  desc: 'Pop floating balloons for +50 pts and +1 extra arrow!',
                   gesture: 'tap',
                 },
               ]) satisfies TourStep[]
         }
       />
-    </div>
+    </SaloonCrowdStage>
   );
 }

@@ -13,6 +13,7 @@ interface SaloonCrowdStageProps {
   bgUrl: string;
   event?: CrowdEvent | null;
   lang: 'id' | 'en';
+  crowdMode?: 'saloon' | 'prairie';
   children: React.ReactNode;
 }
 
@@ -141,24 +142,95 @@ function SpectatorFigure({
   );
 }
 
-export function SaloonCrowdStage({ bgUrl, event, lang, children }: SaloonCrowdStageProps) {
+function PrairieGroupFallback({ side }: { side: 'left' | 'right' }) {
+  const people =
+    side === 'left'
+      ? [
+          { x: 18, y: 38, s: 0.78, hat: '#4A2E1B', shirt: '#E5D3B3', vest: '#8C3B2B' },
+          { x: 64, y: 30, s: 0.84, hat: '#231914', shirt: '#F4E7CF', vest: '#567350' },
+          { x: 112, y: 36, s: 0.8, hat: '#6B4423', shirt: '#D9A76A', vest: '#3B281B' },
+          { x: 158, y: 42, s: 0.75, hat: '#36261C', shirt: '#F0DEC0', vest: '#A6632C' },
+        ]
+      : [
+          { x: 18, y: 40, s: 0.76, hat: '#2B1D14', shirt: '#F2E3C6', vest: '#6B3423' },
+          { x: 64, y: 32, s: 0.84, hat: '#5C3A21', shirt: '#E2B887', vest: '#3B281B' },
+          { x: 112, y: 34, s: 0.82, hat: '#1E1A18', shirt: '#EAE0CC', vest: '#8B3A2B' },
+          { x: 158, y: 42, s: 0.74, hat: '#7A5835', shirt: '#F5E8D0', vest: '#567350' },
+        ];
+
+  return (
+    <svg
+      viewBox="0 0 210 130"
+      width="205"
+      height="126"
+      aria-hidden="true"
+      style={{ filter: 'drop-shadow(0 6px 14px rgba(10, 6, 3, 0.55))' }}
+    >
+      {people.map((p, i) => (
+        <g key={i} transform={`translate(${p.x}, ${p.y}) scale(${p.s})`}>
+          <path d="M-16 86 C-16 46, 34 46, 34 86 Z" fill={p.shirt} stroke="#23160E" strokeWidth="2.5" />
+          <path d="M-6 50 L4 86 L-12 86 Z" fill={p.vest} stroke="#23160E" strokeWidth="2" />
+          <path d="M24 50 L14 86 L30 86 Z" fill={p.vest} stroke="#23160E" strokeWidth="2" />
+          <circle cx="9" cy="30" r="15" fill="#E2B28A" stroke="#23160E" strokeWidth="2.5" />
+          <circle cx="4" cy="28" r="1.8" fill="#23160E" />
+          <circle cx="14" cy="28" r="1.8" fill="#23160E" />
+          <ellipse cx="9" cy="17" rx="24" ry="5.5" fill={p.hat} stroke="#1B120C" strokeWidth="2.2" />
+          <path d="M-6 16 C-5 1, 23 1, 24 16 Z" fill={p.hat} stroke="#1B120C" strokeWidth="2.2" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export function SaloonCrowdStage({ bgUrl, event, lang, crowdMode = 'saloon', children }: SaloonCrowdStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [loadedSprites, setLoadedSprites] = useState<Record<string, boolean>>({});
+  const [prairieSprites, setPrairieSprites] = useState<{ left: boolean; right: boolean }>({
+    left: false,
+    right: false,
+  });
   const [bubble, setBubble] = useState<{ side: 'left' | 'right'; text: string; kind: CrowdReactionKind } | null>(null);
   const bubbleTimerRef = useRef<number | null>(null);
 
   // Probe optional custom spectator sprites
   useEffect(() => {
+    if (crowdMode === 'prairie') {
+      const lImg = new Image();
+      lImg.onload = () => setPrairieSprites((p) => ({ ...p, left: true }));
+      lImg.src = '/assets/ingame/prairie-crowd/crowd-left.png';
+      const rImg = new Image();
+      rImg.onload = () => setPrairieSprites((p) => ({ ...p, right: true }));
+      rImg.src = '/assets/ingame/prairie-crowd/crowd-right.png';
+      return;
+    }
     SPECTATORS.forEach((s) => {
       const img = new Image();
       img.onload = () => setLoadedSprites((prev) => ({ ...prev, [s.id]: true }));
       img.src = s.spriteUrl;
     });
-  }, []);
+  }, [crowdMode]);
 
   // Gentle idle saloon sway
   useEffect(() => {
     const ctx = gsap.context(() => {
+      if (crowdMode === 'prairie') {
+        gsap.to('.crowd-char-prairie-left', {
+          y: -5,
+          duration: 1.7,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        });
+        gsap.to('.crowd-char-prairie-right', {
+          y: -5,
+          duration: 1.9,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+          delay: 0.4,
+        });
+        return;
+      }
       SPECTATORS.forEach((s) => {
         gsap.to(`.crowd-char-${s.id}`, {
           y: -6,
@@ -172,7 +244,7 @@ export function SaloonCrowdStage({ bgUrl, event, lang, children }: SaloonCrowdSt
       });
     }, stageRef);
     return () => ctx.revert();
-  }, []);
+  }, [crowdMode]);
 
   // React to in-game hits, big shots, or misses
   useEffect(() => {
@@ -294,19 +366,37 @@ export function SaloonCrowdStage({ bgUrl, event, lang, children }: SaloonCrowdSt
           pointerEvents: 'none',
         }}
       >
-        {SPECTATORS.filter((s) => s.side === 'left').map((s, idx) => (
+        {crowdMode === 'prairie' ? (
           <div
-            key={s.id}
-            className={`crowd-char crowd-char-${s.id}`}
-            style={{
-              width: idx === 0 ? 'clamp(84px, 11vw, 148px)' : 'clamp(74px, 9.5vw, 128px)',
-              marginLeft: idx > 0 ? '-24px' : 0,
-              transformOrigin: 'bottom center',
-            }}
+            className="crowd-char crowd-char-prairie-left"
+            style={{ width: 'clamp(170px, 22vw, 290px)', transformOrigin: 'bottom center' }}
           >
-            <SpectatorFigure spec={s} spriteOk={Boolean(loadedSprites[s.id])} />
+            {prairieSprites.left ? (
+              <img
+                src="/assets/ingame/prairie-crowd/crowd-left.png"
+                alt=""
+                draggable={false}
+                style={{ width: '100%', height: 'auto', maxHeight: 195, objectFit: 'contain', filter: 'drop-shadow(0 8px 16px rgba(10,6,3,0.6))' }}
+              />
+            ) : (
+              <PrairieGroupFallback side="left" />
+            )}
           </div>
-        ))}
+        ) : (
+          SPECTATORS.filter((s) => s.side === 'left').map((s, idx) => (
+            <div
+              key={s.id}
+              className={`crowd-char crowd-char-${s.id}`}
+              style={{
+                width: idx === 0 ? 'clamp(84px, 11vw, 148px)' : 'clamp(74px, 9.5vw, 128px)',
+                marginLeft: idx > 0 ? '-24px' : 0,
+                transformOrigin: 'bottom center',
+              }}
+            >
+              <SpectatorFigure spec={s} spriteOk={Boolean(loadedSprites[s.id])} />
+            </div>
+          ))
+        )}
 
         {bubble?.side === 'left' && (
           <div
@@ -349,18 +439,36 @@ export function SaloonCrowdStage({ bgUrl, event, lang, children }: SaloonCrowdSt
           pointerEvents: 'none',
         }}
       >
-        {SPECTATORS.filter((s) => s.side === 'right').map((s) => (
+        {crowdMode === 'prairie' ? (
           <div
-            key={s.id}
-            className={`crowd-char crowd-char-${s.id}`}
-            style={{
-              width: 'clamp(86px, 11.5vw, 152px)',
-              transformOrigin: 'bottom center',
-            }}
+            className="crowd-char crowd-char-prairie-right"
+            style={{ width: 'clamp(170px, 22vw, 290px)', transformOrigin: 'bottom center' }}
           >
-            <SpectatorFigure spec={s} spriteOk={Boolean(loadedSprites[s.id])} />
+            {prairieSprites.right ? (
+              <img
+                src="/assets/ingame/prairie-crowd/crowd-right.png"
+                alt=""
+                draggable={false}
+                style={{ width: '100%', height: 'auto', maxHeight: 195, objectFit: 'contain', filter: 'drop-shadow(0 8px 16px rgba(10,6,3,0.6))' }}
+              />
+            ) : (
+              <PrairieGroupFallback side="right" />
+            )}
           </div>
-        ))}
+        ) : (
+          SPECTATORS.filter((s) => s.side === 'right').map((s) => (
+            <div
+              key={s.id}
+              className={`crowd-char crowd-char-${s.id}`}
+              style={{
+                width: 'clamp(86px, 11.5vw, 152px)',
+                transformOrigin: 'bottom center',
+              }}
+            >
+              <SpectatorFigure spec={s} spriteOk={Boolean(loadedSprites[s.id])} />
+            </div>
+          ))
+        )}
 
         {bubble?.side === 'right' && (
           <div
