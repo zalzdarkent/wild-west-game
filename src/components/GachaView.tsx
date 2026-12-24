@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { ArrowLeft, CheckCircle2, Gamepad2, Palette, Sparkles, Star } from 'lucide-react';
+import { ArrowLeft, Check, Gamepad2, Palette, Play, Sparkles, Star } from 'lucide-react';
 import { GAMES, getGameById, type GameId } from '../data/games';
 import { GACHA_DUPLICATE_REFUND, GACHA_GAME_COST, GACHA_SKIN_COST } from '../data/pricing';
 import type { SkinDefinition } from '../data/skins';
@@ -20,31 +20,40 @@ type RevealPayload =
   | { kind: 'game'; gameId: GameId }
   | { kind: 'skin'; skin: SkinDefinition; isDuplicate: boolean };
 
-const RARITY_COLOR: Record<SkinDefinition['rarity'], string> = {
-  common: 'var(--rarity-common)',
-  rare: 'var(--rarity-rare)',
-  epic: 'var(--rarity-epic)',
-  legendary: 'var(--rarity-legendary)',
+const RARITY_COLOR: Record<SkinDefinition['rarity'] | 'game', string> = {
+  common: '#8C7B70',
+  rare: '#5A7D5B',
+  epic: '#C85A32',
+  legendary: '#D99B26',
+  game: '#D99B26',
 };
+
+const SPARK_COUNT = 12;
 
 export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewProps) {
   const { state, t, spinGameGacha, spinSkinGacha, equipSkin } = useAppStore();
   const [spinning, setSpinning] = useState(false);
+  const [capsuleColor, setCapsuleColor] = useState<string>('#C85A32');
   const [reveal, setReveal] = useState<RevealPayload | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const machineRef = useRef<HTMLDivElement>(null);
+  const glowRingRef = useRef<HTMLDivElement>(null);
+  const capsuleWrapRef = useRef<HTMLDivElement>(null);
   const capsuleTopRef = useRef<HTMLDivElement>(null);
   const capsuleBotRef = useRef<HTMLDivElement>(null);
-  const capsuleWrapRef = useRef<HTMLDivElement>(null);
   const revealCardRef = useRef<HTMLDivElement>(null);
+  const equipBtnRef = useRef<HTMLButtonElement>(null);
+  const sparksRef = useRef<HTMLDivElement>(null);
 
   const { contextSafe } = useGSAP({ scope: rootRef });
 
   const lockedGamesCount = GAMES.filter((g) => !state.unlockedGameIds.includes(g.id)).length;
 
   const playCapsuleTimeline = contextSafe((payload: RevealPayload) => {
+    const color = RARITY_COLOR[payload.kind === 'game' ? 'game' : payload.skin.rarity];
+    setCapsuleColor(color);
     setSpinning(true);
     setReveal(null);
     setNotice(null);
@@ -57,41 +66,108 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
       },
     });
 
+    // Reset pieces cleanly before spin
+    tl.set([capsuleTopRef.current, capsuleBotRef.current], {
+      y: 0,
+      x: 0,
+      rotation: 0,
+      opacity: 1,
+    });
+    tl.set(glowRingRef.current, { scale: 0.3, opacity: 0 });
+    tl.set(capsuleWrapRef.current, { y: -110, x: 0, rotation: 0, scale: 0.45, scaleX: 1, scaleY: 1, opacity: 0 });
+
+    // 1. Machine crank & escalating shake anticipation
     tl.addLabel('crank', 0)
       .to(
         machineRef.current,
         {
           keyframes: [
-            { x: -5, rotation: -2, duration: 0.08 },
-            { x: 5, rotation: 2, duration: 0.08 },
-            { x: -4, rotation: -1.5, duration: 0.08 },
-            { x: 4, rotation: 1.5, duration: 0.08 },
-            { x: 0, rotation: 0, duration: 0.1 },
+            { y: 3, scaleY: 0.94, scaleX: 1.05, duration: 0.1 },
+            { x: -6, rotation: -3, y: 0, scaleY: 1, scaleX: 1, duration: 0.08 },
+            { x: 6, rotation: 3, duration: 0.08 },
+            { x: -8, rotation: -4, duration: 0.07 },
+            { x: 8, rotation: 4, duration: 0.07 },
+            { x: -5, rotation: -2, duration: 0.07 },
+            { x: 5, rotation: 2, duration: 0.07 },
+            { x: 0, rotation: 0, duration: 0.08 },
           ],
         },
         'crank'
       )
-      .addLabel('drop', '+=0.05')
+      .to(
+        glowRingRef.current,
+        { scale: 1.1, opacity: 0.42, duration: 0.45, ease: 'power2.out' },
+        'crank+=0.15'
+      );
+
+    // 2. Capsule pops out & bounces with squash-and-stretch + wobble suspense
+    tl.addLabel('drop', 'crank+=0.58')
       .call(() => sfx.capsuleDrop(), [], 'drop')
-      .fromTo(
+      .to(
         capsuleWrapRef.current,
-        { y: -80, scale: 0.5, opacity: 0 },
-        { y: 0, scale: 1, opacity: 1, duration: 0.5, ease: 'bounce.out' },
+        { y: 8, scale: 1, opacity: 1, duration: 0.48, ease: 'bounce.out' },
         'drop'
       )
-      .addLabel('crack', '+=0.15')
-      .to(capsuleWrapRef.current, { scale: 1.12, duration: 0.14 }, 'crack')
+      .to(
+        capsuleWrapRef.current,
+        { scaleX: 1.14, scaleY: 0.86, duration: 0.09, yoyo: true, repeat: 1 },
+        'drop+=0.34'
+      )
+      .to(
+        capsuleWrapRef.current,
+        {
+          keyframes: [
+            { rotation: -14, duration: 0.09 },
+            { rotation: 14, duration: 0.09 },
+            { rotation: -9, duration: 0.08 },
+            { rotation: 9, duration: 0.08 },
+            { rotation: 0, scale: 1.16, duration: 0.12 },
+          ],
+        },
+        'drop+=0.52'
+      );
+
+    // 3. Shockwave burst + confetti sparks + capsule cracks open
+    tl.addLabel('crack', 'drop+=1.0')
+      .to(
+        glowRingRef.current,
+        { scale: 2.25, opacity: 0, duration: 0.48, ease: 'power2.out' },
+        'crack'
+      )
       .to(
         capsuleTopRef.current,
-        { y: -42, rotation: -20, opacity: 0, duration: 0.28, ease: 'power2.in' },
-        'crack+=0.12'
+        { y: -56, x: -16, rotation: -28, opacity: 0, duration: 0.34, ease: 'power2.in' },
+        'crack'
       )
       .to(
         capsuleBotRef.current,
-        { y: 42, rotation: 16, opacity: 0, duration: 0.28, ease: 'power2.in' },
-        'crack+=0.12'
-      )
-      .addLabel('reveal', 'crack+=0.26')
+        { y: 54, x: 14, rotation: 24, opacity: 0, duration: 0.34, ease: 'power2.in' },
+        'crack'
+      );
+
+    if (sparksRef.current) {
+      const nodes = Array.from(sparksRef.current.children);
+      nodes.forEach((node, idx) => {
+        const angle = (Math.PI * 2 * idx) / nodes.length;
+        const dist = 78 + (idx % 2) * 34;
+        tl.fromTo(
+          node,
+          { x: 0, y: 0, scale: 0.4, opacity: 1 },
+          {
+            x: Math.cos(angle) * dist,
+            y: Math.sin(angle) * dist,
+            scale: 1.15,
+            opacity: 0,
+            duration: 0.56,
+            ease: 'power3.out',
+          },
+          'crack'
+        );
+      });
+    }
+
+    // 4. Reveal prize card
+    tl.addLabel('reveal', 'crack+=0.2')
       .call(
         () => {
           setReveal(payload);
@@ -100,8 +176,7 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
         [],
         'reveal'
       )
-      .set([capsuleTopRef.current, capsuleBotRef.current], { y: 0, rotation: 0, opacity: 1 })
-      .set(capsuleWrapRef.current, { opacity: 0, scale: 0.6 });
+      .set(capsuleWrapRef.current, { opacity: 0, scale: 0.5 });
   });
 
   useGSAP(
@@ -109,23 +184,31 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
       if (!reveal || !revealCardRef.current) return;
       gsap.fromTo(
         revealCardRef.current,
-        { scale: 0.72, y: 18, opacity: 0 },
-        { scale: 1, y: 0, opacity: 1, duration: 0.42, ease: 'back.out(1.6)' }
+        { scale: 0.65, y: 20, opacity: 0 },
+        { scale: 1, y: 0, opacity: 1, duration: 0.46, ease: 'back.out(1.7)' }
       );
     },
     { scope: rootRef, dependencies: [reveal] }
   );
+
+  const handleEquipClick = contextSafe((gameId: GameId, skinId: string) => {
+    sfx.coinTopUp();
+    equipSkin(gameId, skinId);
+    if (equipBtnRef.current) {
+      gsap.fromTo(
+        equipBtnRef.current,
+        { scale: 0.9 },
+        { scale: 1, duration: 0.28, ease: 'back.out(2)' }
+      );
+    }
+  });
 
   const handleSpinGame = () => {
     if (spinning) return;
     const res = spinGameGacha();
     if (!res.ok) {
       sfx.error();
-      if (res.reason === 'insufficient_stars') {
-        setNotice(t.notEnoughStars);
-      } else {
-        setNotice(t.allGamesUnlocked);
-      }
+      setNotice(res.reason === 'insufficient_stars' ? t.notEnoughStars : t.allGamesUnlocked);
       return;
     }
     if (res.gameId) {
@@ -146,9 +229,21 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
     }
   };
 
+  const isRevealSkinEquipped =
+    reveal?.kind === 'skin' && state.equippedSkins[reveal.skin.gameId] === reveal.skin.id;
+
   return (
     <div ref={rootRef} className="container main-content">
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', gap: '0.75rem', flexWrap: 'wrap' }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: '1.25rem',
+          gap: '0.75rem',
+          flexWrap: 'wrap',
+        }}
+      >
         <button
           type="button"
           className="btn btn-outline"
@@ -172,21 +267,81 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
       <div
         className="coaster-surface"
         style={{
-          padding: '1.75rem 1.5rem',
+          padding: '2rem 1.5rem',
           marginBottom: '1.5rem',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           textAlign: 'center',
-          minHeight: 240,
+          minHeight: 270,
           justifyContent: 'center',
           position: 'relative',
           overflow: 'hidden',
         }}
       >
-        <div ref={machineRef} style={{ width: 96, height: 106, willChange: 'transform' }}>
+        {/* Expanding Rarity Shockwave Ring */}
+        <div
+          ref={glowRingRef}
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            width: 140,
+            height: 140,
+            borderRadius: '50%',
+            background: `radial-gradient(circle, ${capsuleColor}88 0%, transparent 70%)`,
+            border: `3px solid ${capsuleColor}`,
+            opacity: 0,
+            pointerEvents: 'none',
+            willChange: 'transform, opacity',
+          }}
+        />
+
+        {/* Radial Confetti Sparks */}
+        <div
+          ref={sparksRef}
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            width: 0,
+            height: 0,
+            pointerEvents: 'none',
+          }}
+        >
+          {Array.from({ length: SPARK_COUNT }).map((_, i) => (
+            <span
+              key={i}
+              style={{
+                position: 'absolute',
+                left: -5,
+                top: -5,
+                width: 10,
+                height: 10,
+                borderRadius: i % 2 === 0 ? '50%' : '2px',
+                background: i % 3 === 0 ? '#EAB344' : i % 3 === 1 ? capsuleColor : '#FFFBF2',
+                opacity: 0,
+                willChange: 'transform, opacity',
+              }}
+            />
+          ))}
+        </div>
+
+        <div ref={machineRef} style={{ width: 104, height: 114, willChange: 'transform' }}>
           <GachaMachineArt />
         </div>
+
+        {spinning && (
+          <div
+            style={{
+              marginTop: '0.65rem',
+              fontSize: '0.88rem',
+              fontWeight: 700,
+              color: 'var(--accent-star)',
+              letterSpacing: '0.03em',
+            }}
+          >
+            {state.lang === 'id' ? 'Memutar kapsul...' : 'Spinning capsule...'}
+          </div>
+        )}
 
         {/* Animated Capsule Shell */}
         <div
@@ -204,20 +359,21 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
           <div
             ref={capsuleTopRef}
             style={{
-              width: 72,
-              height: 36,
-              borderRadius: '72px 72px 0 0',
-              background: 'var(--accent-primary)',
+              width: 82,
+              height: 41,
+              borderRadius: '82px 82px 0 0',
+              background: capsuleColor,
               border: '3px solid var(--bar-roast)',
               borderBottom: '1.5px solid var(--bar-roast)',
+              boxShadow: 'inset -6px 6px 0 rgba(255,255,255,0.22)',
             }}
           />
           <div
             ref={capsuleBotRef}
             style={{
-              width: 72,
-              height: 36,
-              borderRadius: '0 0 72px 72px',
+              width: 82,
+              height: 41,
+              borderRadius: '0 0 82px 82px',
               background: '#FFFBF2',
               border: '3px solid var(--bar-roast)',
               borderTop: '1.5px solid var(--bar-roast)',
@@ -231,21 +387,40 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
             ref={revealCardRef}
             style={{
               marginTop: '1rem',
-              padding: '1rem 1.25rem',
+              padding: '1.05rem 1.25rem',
               borderRadius: 'var(--radius-md)',
               background: 'var(--surface-elevated)',
-              border: '2px solid var(--accent-star)',
-              maxWidth: 420,
+              border: `2.5px solid ${RARITY_COLOR[reveal.kind === 'game' ? 'game' : reveal.skin.rarity]}`,
+              boxShadow: '0 10px 28px rgba(0,0,0,0.24)',
+              maxWidth: 440,
               width: '100%',
+              position: 'relative',
+              zIndex: 2,
             }}
           >
             {reveal.kind === 'game' ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', textAlign: 'left' }}>
-                <div style={{ width: 92, aspectRatio: '4 / 3', borderRadius: 10, overflow: 'hidden', flexShrink: 0, border: '1.5px solid var(--border-coaster)' }}>
+                <div
+                  style={{
+                    width: 96,
+                    aspectRatio: '4 / 3',
+                    borderRadius: 10,
+                    overflow: 'hidden',
+                    flexShrink: 0,
+                    border: '1.5px solid var(--border-coaster)',
+                  }}
+                >
                   <GameArtwork gameId={reveal.gameId} alt={getGameById(reveal.gameId).title} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--accent-secondary)', textTransform: 'uppercase' }}>
+                  <div
+                    style={{
+                      fontSize: '0.74rem',
+                      fontWeight: 800,
+                      color: 'var(--accent-secondary)',
+                      textTransform: 'uppercase',
+                    }}
+                  >
                     {t.newUnlock}
                   </div>
                   <div className="font-display" style={{ fontSize: '1.25rem', fontWeight: 700 }}>
@@ -257,6 +432,7 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
                     style={{ marginTop: '0.5rem', minHeight: 38, padding: '0.35rem 0.9rem', fontSize: '0.86rem' }}
                     onClick={() => onOpenGameLobby(reveal.gameId)}
                   >
+                    <Play size={14} />
                     {state.lang === 'id' ? 'Buka Lobi Game' : 'Open Game Lobby'}
                   </button>
                 </div>
@@ -288,22 +464,48 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
                     {reveal.skin.name[state.lang]}
                   </div>
                   {reveal.isDuplicate ? (
-                    <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--accent-star)', marginTop: '0.25rem' }}>
+                    <div
+                      style={{
+                        fontSize: '0.84rem',
+                        fontWeight: 700,
+                        color: 'var(--accent-star)',
+                        marginTop: '0.25rem',
+                      }}
+                    >
                       {t.duplicateRefund} (+{GACHA_DUPLICATE_REFUND}★)
                     </div>
                   ) : (
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      style={{ marginTop: '0.5rem', minHeight: 36, padding: '0.3rem 0.85rem', fontSize: '0.84rem' }}
-                      onClick={() => {
-                        sfx.tap();
-                        equipSkin(reveal.skin.gameId, reveal.skin.id);
-                      }}
-                    >
-                      <CheckCircle2 size={15} />
-                      {t.equip}
-                    </button>
+                    <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.55rem', flexWrap: 'wrap' }}>
+                      <button
+                        ref={equipBtnRef}
+                        type="button"
+                        disabled={isRevealSkinEquipped}
+                        className={isRevealSkinEquipped ? 'btn btn-secondary' : 'btn btn-primary'}
+                        style={{
+                          minHeight: 36,
+                          padding: '0.3rem 0.85rem',
+                          fontSize: '0.84rem',
+                          opacity: isRevealSkinEquipped ? 1 : undefined,
+                        }}
+                        onClick={() => handleEquipClick(reveal.skin.gameId, reveal.skin.id)}
+                      >
+                        <Check size={15} />
+                        {isRevealSkinEquipped ? t.equipped : t.equip}
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn btn-outline"
+                        style={{ minHeight: 36, padding: '0.3rem 0.8rem', fontSize: '0.84rem' }}
+                        onClick={() => {
+                          sfx.tap();
+                          onOpenGameLobby(reveal.skin.gameId);
+                        }}
+                      >
+                        <Play size={13} />
+                        {state.lang === 'id' ? 'Coba Game' : 'Open Game'}
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
@@ -342,14 +544,25 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
 
       {/* Two Gacha Machines */}
       <div className="gacha-machines-grid">
-        {/* Machine 1: New Game Gacha (5★) */}
-        <div className="coaster-surface" style={{ padding: '1.4rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+        <div
+          className="coaster-surface"
+          style={{ padding: '1.4rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span className="badge badge-players">
               <Gamepad2 size={14} />
               No Duplicates
             </span>
-            <span className="font-mono-num" style={{ fontWeight: 800, color: 'var(--accent-star)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <span
+              className="font-mono-num"
+              style={{
+                fontWeight: 800,
+                color: 'var(--accent-star)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
               <Star size={16} fill="var(--accent-star)" />
               {GACHA_GAME_COST}★
             </span>
@@ -369,14 +582,25 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
           </button>
         </div>
 
-        {/* Machine 2: Exclusive Skin Gacha (3★) */}
-        <div className="coaster-surface" style={{ padding: '1.4rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+        <div
+          className="coaster-surface"
+          style={{ padding: '1.4rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span className="badge badge-lock">
               <Palette size={14} />
               Common – Legendary
             </span>
-            <span className="font-mono-num" style={{ fontWeight: 800, color: 'var(--accent-star)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <span
+              className="font-mono-num"
+              style={{
+                fontWeight: 800,
+                color: 'var(--accent-star)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
               <Star size={16} fill="var(--accent-star)" />
               {GACHA_SKIN_COST}★
             </span>
