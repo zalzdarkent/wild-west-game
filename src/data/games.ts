@@ -2,6 +2,9 @@ export type GameId =
   | 'cafe-billiard'
   | 'hexa-territory'
   | 'bounce-pinball'
+  | 'saloon-quick-draw'
+  | 'saloon-dart-throw'
+  | 'prairie-archery'
   | 'connect-4'
   | 'rhythm-barista'
   | 'drift-meja-mini'
@@ -103,6 +106,72 @@ export const GAMES: GameDefinition[] = [
     isFullPlayable: true,
     accentColor: '#D99B26',
     category: { id: 'Arcade Klasik', en: 'Classic Arcade' },
+  },
+  {
+    id: 'saloon-quick-draw',
+    title: 'Saloon Quick Draw',
+    subtitle: {
+      id: 'Tembak target koboi di bar Wild West',
+      en: 'Wild West saloon shooting gallery',
+    },
+    description: {
+      id: 'Tembak target papan kayu bandit & botol kaca sebelum waktu habis! Hindari papan bintang sheriff dan isi ulang peluru tepat waktu.',
+      en: 'Shoot pop-up bandit boards & glass bottles before time runs out! Spare sheriff badges and reload cleanly to keep your streak.',
+    },
+    controlsHint: {
+      id: 'Klik / Tap target untuk menembak • R atau tombol Reload untuk isi ulang 6 peluru',
+      en: 'Click / Tap targets to fire • Press R or Reload button to refill 6 rounds',
+    },
+    players: '1P',
+    supports2P: false,
+    unlockedByDefault: true,
+    isFullPlayable: true,
+    accentColor: '#B84A32',
+    category: { id: 'Wild West • Tembak', en: 'Wild West • Shooter' },
+  },
+  {
+    id: 'saloon-dart-throw',
+    title: 'Saloon Dart Throw',
+    subtitle: {
+      id: 'Lempar arrow ke papan target bar',
+      en: 'Tavern dartboard arrow throw',
+    },
+    description: {
+      id: 'Lempar anak panah (dart) ke papan target kayu 20-sektor! Incar Bullseye emas & ring Double/Triple di mode 1P atau duel 2P.',
+      en: 'Throw arrows at a classic 20-sector saloon dartboard! Aim for the gold Bullseye & Double/Triple rings solo or in 2P duel.',
+    },
+    controlsHint: {
+      id: 'Klik / Tap / Spasi saat bidikan tepat di tengah untuk melempar arrow (5 ronde)',
+      en: 'Click / Tap / Space when the crosshair aligns to throw your arrow (5 rounds)',
+    },
+    players: '1P/2P',
+    supports2P: true,
+    unlockedByDefault: true,
+    isFullPlayable: true,
+    accentColor: '#A6632C',
+    category: { id: 'Wild West • Dart', en: 'Wild West • Darts' },
+  },
+  {
+    id: 'prairie-archery',
+    title: 'Prairie Archery',
+    subtitle: {
+      id: 'Memanah target di padang rumput barat',
+      en: 'Wild West wind-arc bow & arrow',
+    },
+    description: {
+      id: 'Tarik tali busur untuk mengatur sudut & kekuatan tembakan! Perhitungkan arah angin padang rumput untuk menembus tengah target.',
+      en: 'Draw the bowstring to control angle and power! Read the prairie wind carefully to land dead-center bullseyes.',
+    },
+    controlsHint: {
+      id: 'Tekan & tarik mundur di area kiri layar untuk membidik busur, lalu lepas untuk memanah!',
+      en: 'Press & pull back on the screen to aim your bow, then release to shoot!',
+    },
+    players: '1P',
+    supports2P: false,
+    unlockedByDefault: true,
+    isFullPlayable: true,
+    accentColor: '#7A5835',
+    category: { id: 'Wild West • Panah', en: 'Wild West • Archery' },
   },
   {
     id: 'connect-4',

@@ -13,6 +13,44 @@ interface GameIconProps {
  */
 export function GameIcon({ gameId, className = '' }: GameIconProps) {
   switch (gameId) {
+    case 'saloon-quick-draw':
+      return (
+        <svg viewBox="0 0 120 120" fill="none" className={className} aria-hidden="true">
+          <circle cx="60" cy="60" r="52" fill="#4A2B1D" stroke="#D99B26" strokeWidth="3" />
+          <circle cx="60" cy="60" r="34" stroke="#E8C27A" strokeWidth="2.5" strokeDasharray="6 5" />
+          <circle cx="60" cy="60" r="21" fill="#C85A32" stroke="#FFFBF2" strokeWidth="2.5" />
+          <circle cx="60" cy="60" r="9" fill="#F2C14E" />
+          <line x1="60" y1="16" x2="60" y2="104" stroke="#FFFBF2" strokeWidth="2" opacity="0.85" />
+          <line x1="16" y1="60" x2="104" y2="60" stroke="#FFFBF2" strokeWidth="2" opacity="0.85" />
+        </svg>
+      );
+
+    case 'saloon-dart-throw':
+      return (
+        <svg viewBox="0 0 120 120" fill="none" className={className} aria-hidden="true">
+          <circle cx="60" cy="60" r="52" fill="#2E2019" stroke="#C85A32" strokeWidth="3" />
+          <circle cx="60" cy="60" r="38" fill="#F2E6D2" stroke="#2C1E18" strokeWidth="2" />
+          <circle cx="60" cy="60" r="28" fill="#B83A3A" />
+          <circle cx="60" cy="60" r="18" fill="#F2E6D2" />
+          <circle cx="60" cy="60" r="9" fill="#3E6B48" />
+          <circle cx="60" cy="60" r="4" fill="#D99B26" />
+          <line x1="62" y1="58" x2="96" y2="24" stroke="#2C1E18" strokeWidth="4" strokeLinecap="round" />
+          <polygon points="90,30 98,16 104,22" fill="#C85A32" />
+        </svg>
+      );
+
+    case 'prairie-archery':
+      return (
+        <svg viewBox="0 0 120 120" fill="none" className={className} aria-hidden="true">
+          <circle cx="60" cy="60" r="52" fill="#E8CFA8" stroke="#7A5835" strokeWidth="3" />
+          <path d="M44 26 Q74 60 44 94" stroke="#4A2C1D" strokeWidth="5" strokeLinecap="round" fill="none" />
+          <line x1="44" y1="26" x2="44" y2="94" stroke="#FFFBF2" strokeWidth="1.8" />
+          <line x1="28" y1="60" x2="92" y2="60" stroke="#7A5835" strokeWidth="3.5" strokeLinecap="round" />
+          <polygon points="96,60 84,54 84,66" fill="#C85A32" />
+          <polygon points="28,60 36,53 38,60 36,67" fill="#5A7D5B" />
+        </svg>
+      );
+
     case 'cafe-billiard':
       return (
         <svg viewBox="0 0 120 120" fill="none" className={className} aria-hidden="true">

@@ -137,6 +137,21 @@ export const sfx = {
     tone(220, 0.09, 'triangle', 0.13, 0, 120);
     tone(160, 0.12, 'sine', 0.1, 0.06, 95);
   },
+  gunshot() {
+    tone(190, 0.08, 'sawtooth', 0.14, 0, 52);
+    tone(95, 0.11, 'square', 0.09, 0.015, 42);
+  },
+  reload() {
+    tone(420, 0.045, 'square', 0.07, 0, 520);
+    tone(620, 0.05, 'triangle', 0.08, 0.08, 720);
+  },
+  arrowRelease() {
+    tone(360, 0.1, 'triangle', 0.1, 0, 150);
+  },
+  arrowThud(bullseye: boolean) {
+    tone(bullseye ? 640 : 180, 0.08, 'triangle', 0.13, 0, bullseye ? 960 : 85);
+    if (bullseye) tone(980, 0.16, 'sine', 0.12, 0.07, 1180);
+  },
   victory() {
     tone(523.25, 0.12, 'triangle', 0.12, 0);
     tone(659.25, 0.12, 'triangle', 0.12, 0.1);

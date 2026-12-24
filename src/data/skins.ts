@@ -266,6 +266,78 @@ export const SKINS: SkinDefinition[] = [
     },
   },
 
+  // ================= Saloon Quick Draw =================
+  {
+    id: 'quickdraw-oak-saloon',
+    gameId: 'saloon-quick-draw',
+    name: { id: 'Saloon Kayu Ek', en: 'Oak Saloon Gallery' },
+    description: { id: 'Panggung kayu ek hangat dengan revolver besi klasik.', en: 'Warm oak saloon stage with a classic iron revolver.' },
+    rarity: 'common',
+    priceStars: 0,
+    isDefault: true,
+    palette: { primary: '#8F4C2E', secondary: '#D99B26', accent: '#C85A32', surface: '#3B271D', highlight: '#F7E7CE', particle: '#F2C14E' },
+  },
+  {
+    id: 'quickdraw-sunset-mesa',
+    gameId: 'saloon-quick-draw',
+    name: { id: 'Senja Mesa Merah', en: 'Red Mesa Sunset' },
+    description: { id: 'Langit senja ngarai barat dengan target terracotta.', en: 'Crimson canyon dusk backdrop with terracotta targets.' },
+    rarity: 'rare',
+    priceStars: 4,
+    palette: { primary: '#B84A32', secondary: '#E8A85C', accent: '#5A7D5B', surface: '#4A231E', highlight: '#FFE4C4', particle: '#FFAA5A' },
+  },
+  {
+    id: 'quickdraw-gold-sheriff',
+    gameId: 'saloon-quick-draw',
+    name: { id: 'Sheriff Emas 1889', en: '1889 Gold Sheriff' },
+    description: { id: 'Nuansa hitam-emas mewah dengan percikan tembakan terang.', en: 'Luxury dark walnut & brass sheriff edition.' },
+    rarity: 'legendary',
+    priceStars: 10,
+    palette: { primary: '#D99B26', secondary: '#FFF0C2', accent: '#C85A32', surface: '#1E1612', highlight: '#FFE28A', particle: '#FFD25A' },
+  },
+
+  // ================= Saloon Dart Throw =================
+  {
+    id: 'dart-classic-pub',
+    gameId: 'saloon-dart-throw',
+    name: { id: 'Papan Saloon Klasik', en: 'Classic Saloon Board' },
+    description: { id: 'Papan serat alami krem-hitam dengan ring merah & hijau.', en: 'Traditional bristle board with crimson & sage rings.' },
+    rarity: 'common',
+    priceStars: 0,
+    isDefault: true,
+    palette: { primary: '#B83A3A', secondary: '#3E6B48', accent: '#D99B26', surface: '#2E2019', highlight: '#F2E6D2', particle: '#EAB344' },
+  },
+  {
+    id: 'dart-copper-west',
+    gameId: 'saloon-dart-throw',
+    name: { id: 'Tembaga & Gurun', en: 'Copper & Desert' },
+    description: { id: 'Cincin tembaga antik berpadu pasir ngarai hangat.', en: 'Antique copper rings paired with warm desert sandstone.' },
+    rarity: 'rare',
+    priceStars: 4,
+    palette: { primary: '#C85A32', secondary: '#5A7D5B', accent: '#EAB344', surface: '#261B15', highlight: '#F5E8D6', particle: '#F0B654' },
+  },
+
+  // ================= Prairie Archery =================
+  {
+    id: 'archery-high-noon',
+    gameId: 'prairie-archery',
+    name: { id: 'Padang Siang Terik', en: 'High Noon Prairie' },
+    description: { id: 'Langit siang hangat & target jerami klasik Wild West.', en: 'Warm golden-hour prairie sky & classic straw target.' },
+    rarity: 'common',
+    priceStars: 0,
+    isDefault: true,
+    palette: { primary: '#C85A32', secondary: '#5A7D5B', accent: '#D99B26', surface: '#E8CFA8', highlight: '#FFF6E5', particle: '#EAB344' },
+  },
+  {
+    id: 'archery-canyon-dusk',
+    gameId: 'prairie-archery',
+    name: { id: 'Senja Ngarai Kaktus', en: 'Canyon Dusk Range' },
+    description: { id: 'Siluet kaktus & langit jingga kemerahan saat senja.', en: 'Warm sunset canyon range with amber target rings.' },
+    rarity: 'epic',
+    priceStars: 6,
+    palette: { primary: '#B83E2E', secondary: '#D99B26', accent: '#3D5E45', surface: '#D99566', highlight: '#FFE8CC', particle: '#FFD25A' },
+  },
+
   // ================= Starter & Shop Skins for Unlockable Games =================
   {
     id: 'c4-wood-classic',
@@ -334,6 +406,9 @@ export const DEFAULT_EQUIPPED_SKINS: Record<GameId, string> = {
   'cafe-billiard': 'billiard-classic-green',
   'hexa-territory': 'hexa-terracotta-matcha',
   'bounce-pinball': 'pinball-chrome-oak',
+  'saloon-quick-draw': 'quickdraw-oak-saloon',
+  'saloon-dart-throw': 'dart-classic-pub',
+  'prairie-archery': 'archery-high-noon',
   'connect-4': 'c4-wood-classic',
   'rhythm-barista': 'rhythm-vinyl-classic',
   'drift-meja-mini': 'drift-retro-coupe',

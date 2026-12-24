@@ -10,6 +10,9 @@ import { GuideOverlay } from './components/GuideOverlay';
 import { BilliardGame } from './games/cafe-billiard/BilliardGame';
 import { HexaGame } from './games/hexa-territory/HexaGame';
 import { PinballGame } from './games/bounce-pinball/PinballGame';
+import { QuickDrawGame } from './games/saloon-quick-draw/QuickDrawGame';
+import { DartGame } from './games/saloon-dart-throw/DartGame';
+import { ArcheryGame } from './games/prairie-archery/ArcheryGame';
 import { PreviewMiniGame } from './games/preview-mini/PreviewMiniGame';
 
 type Screen =
@@ -84,10 +87,35 @@ export function App() {
         />
       )}
 
+      {screen.view === 'play' && screen.gameId === 'saloon-quick-draw' && (
+        <QuickDrawGame
+          difficulty={screen.difficulty}
+          onExit={() => setScreen({ view: 'lobby', gameId: 'saloon-quick-draw' })}
+        />
+      )}
+
+      {screen.view === 'play' && screen.gameId === 'saloon-dart-throw' && (
+        <DartGame
+          mode={screen.mode}
+          difficulty={screen.difficulty}
+          onExit={() => setScreen({ view: 'lobby', gameId: 'saloon-dart-throw' })}
+        />
+      )}
+
+      {screen.view === 'play' && screen.gameId === 'prairie-archery' && (
+        <ArcheryGame
+          difficulty={screen.difficulty}
+          onExit={() => setScreen({ view: 'lobby', gameId: 'prairie-archery' })}
+        />
+      )}
+
       {screen.view === 'play' &&
         screen.gameId !== 'cafe-billiard' &&
         screen.gameId !== 'hexa-territory' &&
-        screen.gameId !== 'bounce-pinball' && (
+        screen.gameId !== 'bounce-pinball' &&
+        screen.gameId !== 'saloon-quick-draw' &&
+        screen.gameId !== 'saloon-dart-throw' &&
+        screen.gameId !== 'prairie-archery' && (
           <PreviewMiniGame
             gameId={screen.gameId}
             mode={screen.mode}
