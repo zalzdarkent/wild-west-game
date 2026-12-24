@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ArrowLeft, Check, Gamepad2, Palette, Play, Sparkles, Star } from 'lucide-react';
-import { GAMES, getGameById, type GameId } from '../data/games';
+import { VISIBLE_GAMES, getGameById, type GameId } from '../data/games';
 import { GACHA_DUPLICATE_REFUND, GACHA_GAME_COST, GACHA_SKIN_COST } from '../data/pricing';
 import type { SkinDefinition } from '../data/skins';
 import { GameArtwork } from '../assets/svg/GameArtwork';
@@ -49,7 +49,7 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
 
   const { contextSafe } = useGSAP({ scope: rootRef });
 
-  const lockedGamesCount = GAMES.filter((g) => g.isFullPlayable && !state.unlockedGameIds.includes(g.id)).length;
+  const lockedGamesCount = VISIBLE_GAMES.filter((g) => g.isFullPlayable && !state.unlockedGameIds.includes(g.id)).length;
 
   const playCapsuleTimeline = contextSafe((payload: RevealPayload) => {
     const color = RARITY_COLOR[payload.kind === 'game' ? 'game' : payload.skin.rarity];

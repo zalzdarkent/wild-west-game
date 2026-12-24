@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, RotateCcw, Timer, Trophy } from 'lucide-react';
 import type { Difficulty } from '../../data/games';
 import { useAppStore } from '../../store/AppStore';
-import { sfx } from '../../audio/sfx';
+import { preloadQuickDrawSfx, sfx } from '../../audio/sfx';
 import { SpotlightTour, type TourStep } from '../../components/SpotlightTour';
 import {
   QD_HEIGHT,
@@ -48,6 +48,7 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
   useEffect(() => {
     if (!canvasRef.current) return;
     recordedRef.current = false;
+    preloadQuickDrawSfx();
 
     const engine = new QuickDrawEngine(canvasRef.current, difficulty, skin, (next) => {
       setHud(next);

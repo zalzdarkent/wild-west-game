@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
-import { DEFAULT_UNLOCKED_GAME_IDS, GAMES, type GameId } from '../data/games';
+import { DEFAULT_UNLOCKED_GAME_IDS, GAMES, VISIBLE_GAMES, type GameId } from '../data/games';
 import {
   DEFAULT_EQUIPPED_SKINS,
   DEFAULT_OWNED_SKIN_IDS,
@@ -320,7 +320,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       toggleSfx: () => dispatch({ type: 'TOGGLE_SFX' }),
       topUpStars: (stars, method) => dispatch({ type: 'TOP_UP_STARS', stars, method }),
       spinGameGacha: () => {
-        const lockedGames = GAMES.filter((g) => g.isFullPlayable && !state.unlockedGameIds.includes(g.id));
+        const lockedGames = VISIBLE_GAMES.filter((g) => g.isFullPlayable && !state.unlockedGameIds.includes(g.id));
         if (lockedGames.length === 0) return { ok: false, reason: 'all_unlocked' };
         if (state.stars < GACHA_GAME_COST) return { ok: false, reason: 'insufficient_stars' };
         const chosen = lockedGames[Math.floor(Math.random() * lockedGames.length)];

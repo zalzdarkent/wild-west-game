@@ -62,6 +62,74 @@ function tone(
 let noiseBuffer: AudioBuffer | null = null;
 let bus: AudioNode | null = null;
 
+const GUNSHOT_SAMPLE_URL = '/assets/games/sound/gunshot-revolver.mp3';
+const RELOAD_SAMPLE_URL = '/assets/games/sound/revolver-reload.mp3';
+
+const rawSampleCache = new Map<string, Promise<ArrayBuffer | null>>();
+const decodedSampleCache = new Map<string, AudioBuffer>();
+const decodingInFlight = new Set<string>();
+
+function fetchSampleBytes(url: string): Promise<ArrayBuffer | null> {
+  const existing = rawSampleCache.get(url);
+  if (existing) return existing;
+  if (typeof fetch === 'undefined') return Promise.resolve(null);
+
+  const req = fetch(url)
+    .then((res) => (res.ok ? res.arrayBuffer() : null))
+    .catch(() => null);
+  rawSampleCache.set(url, req);
+  return req;
+}
+
+function ensureSampleDecoded(url: string, ctx: AudioContext): void {
+  if (decodedSampleCache.has(url) || decodingInFlight.has(url)) return;
+  decodingInFlight.add(url);
+
+  void fetchSampleBytes(url)
+    .then((bytes) => {
+      if (!bytes) return null;
+      return ctx.decodeAudioData(bytes.slice(0));
+    })
+    .then((buffer) => {
+      if (buffer) decodedSampleCache.set(url, buffer);
+    })
+    .catch(() => {})
+    .finally(() => {
+      decodingInFlight.delete(url);
+    });
+}
+
+function playSample(url: string, volume: number, fallback: () => void): void {
+  const ctx = getContext();
+  if (!ctx) return;
+
+  const buffer = decodedSampleCache.get(url);
+  if (!buffer) {
+    ensureSampleDecoded(url, ctx);
+    fallback();
+    return;
+  }
+
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(volume, ctx.currentTime);
+  src.connect(gain);
+  gain.connect(ctx.destination);
+  src.start(0);
+}
+
+export function preloadQuickDrawSfx(): void {
+  if (typeof window === 'undefined') return;
+  const urls = [GUNSHOT_SAMPLE_URL, RELOAD_SAMPLE_URL];
+  for (const url of urls) {
+    void fetchSampleBytes(url);
+    if (audioCtx) {
+      ensureSampleDecoded(url, audioCtx);
+    }
+  }
+}
+
 // Filtered white-noise burst: the raw material for gunshots, clicks and breaking things.
 // Goes through a compressor so layered bursts stay loud without clipping.
 function noise(
@@ -184,18 +252,22 @@ export const sfx = {
     tone(160, 0.12, 'sine', 0.1, 0.06, 95);
   },
   gunshot() {
-    noise(0.05, 'highpass', 1800, 0.45); // crack
-    noise(0.32, 'lowpass', 3800, 0.42, 0, 260); // blast
-    tone(150, 0.2, 'sine', 0.24, 0, 42); // chest thump
-    noise(0.3, 'lowpass', 1100, 0.12, 0.12, 240); // slap off the saloon wall
-    noise(0.34, 'lowpass', 700, 0.06, 0.27, 180);
+    playSample(GUNSHOT_SAMPLE_URL, 0.85, () => {
+      noise(0.05, 'highpass', 1800, 0.45); // crack
+      noise(0.32, 'lowpass', 3800, 0.42, 0, 260); // blast
+      tone(150, 0.2, 'sine', 0.24, 0, 42); // chest thump
+      noise(0.3, 'lowpass', 1100, 0.12, 0.12, 240); // slap off the saloon wall
+      noise(0.34, 'lowpass', 700, 0.06, 0.27, 180);
+    });
   },
   // Spans the 0.55 s reload: gate opens, six rounds drop in, hammer cocks
   reload() {
-    click(0, 1900, 0.5);
-    for (let i = 0; i < 6; i++) click(0.08 + i * 0.052, 3200 + (i % 2) * 500, 0.28);
-    click(0.43, 1500, 0.55);
-    click(0.5, 2300, 0.65);
+    playSample(RELOAD_SAMPLE_URL, 0.85, () => {
+      click(0, 1900, 0.5);
+      for (let i = 0; i < 6; i++) click(0.08 + i * 0.052, 3200 + (i % 2) * 500, 0.28);
+      click(0.43, 1500, 0.55);
+      click(0.5, 2300, 0.65);
+    });
   },
   dryFire() {
     click(0, 2600, 0.4);

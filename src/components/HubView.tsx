@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { Search, Sparkles } from 'lucide-react';
-import { GAMES, type GameId } from '../data/games';
+import { VISIBLE_GAMES, type GameId } from '../data/games';
 import { GachaMachineArt } from '../assets/svg/CafeProps';
 import { useAppStore } from '../store/AppStore';
 import { GameCard } from './GameCard';
@@ -23,7 +23,7 @@ export function HubView({ onSelectGame, onOpenGacha }: HubViewProps) {
 
   const filteredGames = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return GAMES.filter((g) => {
+    return VISIBLE_GAMES.filter((g) => {
       if (filter === '1P' && g.players === '2P') return false;
       if (filter === '2P' && !g.supports2P) return false;
       if (q) {
@@ -50,7 +50,7 @@ export function HubView({ onSelectGame, onOpenGacha }: HubViewProps) {
     { scope: hubRef }
   );
 
-  const unlockedCount = GAMES.filter((g) => g.isFullPlayable && state.unlockedGameIds.includes(g.id)).length;
+  const unlockedCount = VISIBLE_GAMES.filter((g) => g.isFullPlayable && state.unlockedGameIds.includes(g.id)).length;
 
   return (
     <div ref={hubRef} className="container main-content">
@@ -63,8 +63,8 @@ export function HubView({ onSelectGame, onOpenGacha }: HubViewProps) {
             </h1>
             <p style={{ margin: '0.35rem 0 0', color: 'var(--ink-secondary)', fontSize: '0.9rem' }}>
               {state.lang === 'id'
-                ? `${unlockedCount} dari ${GAMES.length} permainan terbuka • Pilih tantanganmu.`
-                : `${unlockedCount} of ${GAMES.length} games unlocked • Pick your challenge.`}
+                ? `${unlockedCount} dari ${VISIBLE_GAMES.length} permainan terbuka • Pilih tantanganmu.`
+                : `${unlockedCount} of ${VISIBLE_GAMES.length} games unlocked • Pick your challenge.`}
             </p>
           </div>
 

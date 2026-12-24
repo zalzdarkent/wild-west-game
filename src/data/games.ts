@@ -33,6 +33,7 @@ export interface GameDefinition {
   supports2P: boolean;
   unlockedByDefault: boolean;
   isFullPlayable: boolean;
+  hidden?: boolean;
   accentColor: string;
   category: {
     id: string;
@@ -60,6 +61,7 @@ export const GAMES: GameDefinition[] = [
     supports2P: true,
     unlockedByDefault: true,
     isFullPlayable: true,
+    hidden: true,
     accentColor: '#1B5E3F',
     category: { id: 'Olahraga Meja', en: 'Table Sports' },
   },
@@ -82,6 +84,7 @@ export const GAMES: GameDefinition[] = [
     supports2P: true,
     unlockedByDefault: true,
     isFullPlayable: true,
+    hidden: true,
     accentColor: '#5A7D5B',
     category: { id: 'Strategi Papan', en: 'Board Strategy' },
   },
@@ -104,6 +107,7 @@ export const GAMES: GameDefinition[] = [
     supports2P: false,
     unlockedByDefault: true,
     isFullPlayable: true,
+    hidden: true,
     accentColor: '#D99B26',
     category: { id: 'Arcade Klasik', en: 'Classic Arcade' },
   },
@@ -192,6 +196,7 @@ export const GAMES: GameDefinition[] = [
     supports2P: true,
     unlockedByDefault: false,
     isFullPlayable: false,
+    hidden: true,
     accentColor: '#C85A32',
     category: { id: 'Strategi Cepat', en: 'Quick Strategy' },
   },
@@ -214,6 +219,7 @@ export const GAMES: GameDefinition[] = [
     supports2P: false,
     unlockedByDefault: false,
     isFullPlayable: false,
+    hidden: true,
     accentColor: '#8A5A44',
     category: { id: 'Ritme Musik', en: 'Music Rhythm' },
   },
@@ -236,6 +242,7 @@ export const GAMES: GameDefinition[] = [
     supports2P: true,
     unlockedByDefault: false,
     isFullPlayable: false,
+    hidden: true,
     accentColor: '#B84A39',
     category: { id: 'Balap Mini', en: 'Mini Racing' },
   },
@@ -258,6 +265,7 @@ export const GAMES: GameDefinition[] = [
     supports2P: false,
     unlockedByDefault: false,
     isFullPlayable: false,
+    hidden: true,
     accentColor: '#D99B26',
     category: { id: 'Puzzle Logika', en: 'Logic Puzzle' },
   },
@@ -280,10 +288,13 @@ export const GAMES: GameDefinition[] = [
     supports2P: true,
     unlockedByDefault: false,
     isFullPlayable: false,
+    hidden: true,
     accentColor: '#5A7D5B',
     category: { id: 'Memori & Duel', en: 'Memory & Duel' },
   },
 ];
+
+export const VISIBLE_GAMES: GameDefinition[] = GAMES.filter((g) => !g.hidden);
 
 export const DEFAULT_UNLOCKED_GAME_IDS: GameId[] = GAMES.filter(
   (g) => g.unlockedByDefault
