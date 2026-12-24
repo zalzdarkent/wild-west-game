@@ -1,4 +1,4 @@
-import type { GameId } from './games';
+import { getGameById, type GameId } from './games';
 
 export type SkinRarity = 'common' | 'rare' | 'epic' | 'legendary';
 
@@ -416,7 +416,9 @@ export const DEFAULT_EQUIPPED_SKINS: Record<GameId, string> = {
   'memory-flip-duel': 'memory-pastry-deck',
 };
 
-export const GACHA_POOL_SKINS: SkinDefinition[] = SKINS.filter((s) => !s.isDefault);
+export const GACHA_POOL_SKINS: SkinDefinition[] = SKINS.filter(
+  (s) => !s.isDefault && getGameById(s.gameId).isFullPlayable
+);
 
 export function getSkinsForGame(gameId: GameId): SkinDefinition[] {
   return SKINS.filter((s) => s.gameId === gameId);

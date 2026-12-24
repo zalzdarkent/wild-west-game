@@ -49,7 +49,7 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
 
   const { contextSafe } = useGSAP({ scope: rootRef });
 
-  const lockedGamesCount = GAMES.filter((g) => !state.unlockedGameIds.includes(g.id)).length;
+  const lockedGamesCount = GAMES.filter((g) => g.isFullPlayable && !state.unlockedGameIds.includes(g.id)).length;
 
   const playCapsuleTimeline = contextSafe((payload: RevealPayload) => {
     const color = RARITY_COLOR[payload.kind === 'game' ? 'game' : payload.skin.rarity];
@@ -256,11 +256,13 @@ export function GachaView({ onBack, onOpenTopUp, onOpenGameLobby }: GachaViewPro
           {t.backToHub}
         </button>
 
-        <div className="font-mono-num" style={{ fontWeight: 700, color: 'var(--ink-secondary)' }}>
-          {state.lang === 'id'
-            ? `Game Terkunci Tersisa: ${lockedGamesCount}`
-            : `Locked Games Remaining: ${lockedGamesCount}`}
-        </div>
+        {lockedGamesCount > 0 && (
+          <div className="font-mono-num" style={{ fontWeight: 700, color: 'var(--ink-secondary)' }}>
+            {state.lang === 'id'
+              ? `Game Terkunci Tersisa: ${lockedGamesCount}`
+              : `Locked Games Remaining: ${lockedGamesCount}`}
+          </div>
+        )}
       </div>
 
       {/* Stage Area for Capsule Animation */}

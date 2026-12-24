@@ -320,7 +320,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       toggleSfx: () => dispatch({ type: 'TOGGLE_SFX' }),
       topUpStars: (stars, method) => dispatch({ type: 'TOP_UP_STARS', stars, method }),
       spinGameGacha: () => {
-        const lockedGames = GAMES.filter((g) => !state.unlockedGameIds.includes(g.id));
+        const lockedGames = GAMES.filter((g) => g.isFullPlayable && !state.unlockedGameIds.includes(g.id));
         if (lockedGames.length === 0) return { ok: false, reason: 'all_unlocked' };
         if (state.stars < GACHA_GAME_COST) return { ok: false, reason: 'insufficient_stars' };
         const chosen = lockedGames[Math.floor(Math.random() * lockedGames.length)];

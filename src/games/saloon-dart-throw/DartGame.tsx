@@ -43,7 +43,7 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
       setHud(next);
       if (next.status === 'gameover' && !recordedRef.current) {
         recordedRef.current = true;
-        recordGameResult('saloon-dart-throw', Math.max(next.p1Score, next.p2Score));
+        recordGameResult('saloon-dart-throw', mode === '1P' ? next.p1Score : Math.max(next.p1Score, next.p2Score));
       }
     });
     engineRef.current = engine;
@@ -81,11 +81,9 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
           <span className="badge" style={{ background: hud.turn === 1 ? 'var(--accent-primary)' : 'var(--surface-muted)', color: hud.turn === 1 ? '#FFFBF2' : 'var(--ink-secondary)' }}>
             P1: {hud.p1Score}
           </span>
-          {mode === '2P' && (
             <span className="badge" style={{ background: hud.turn === 2 ? 'var(--accent-secondary)' : 'var(--surface-muted)', color: hud.turn === 2 ? '#FFFBF2' : 'var(--ink-secondary)' }}>
-              P2: {hud.p2Score}
+              {mode === '1P' ? 'AI' : 'P2'}: {hud.p2Score}
             </span>
-          )}
           <span className="badge badge-lock">
             <Target size={13} /> {hud.throwsLeft}
           </span>
@@ -115,16 +113,18 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
         {hud.status === 'gameover' && (
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(20, 14, 10, 0.82)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '1.5rem', textAlign: 'center', color: '#FFFBF2' }}>
             <h2 style={{ fontSize: '1.85rem', marginBottom: '0.35rem' }}>
-              {mode === '1P'
-                ? state.lang === 'id' ? 'Skor Akhir!' : 'Final Score!'
-                : hud.winner === 0
-                  ? state.lang === 'id' ? 'Seri!' : 'Draw!'
+              {hud.winner === 0
+                ? state.lang === 'id' ? 'Seri!' : 'Draw!'
+                : mode === '1P'
+                  ? hud.winner === 1
+                    ? state.lang === 'id' ? 'Kamu Menang!' : 'You Win!'
+                    : state.lang === 'id' ? 'AI Menang!' : 'AI Wins!'
                   : hud.winner === 1
                     ? state.lang === 'id' ? 'Pemain 1 Menang!' : 'Player 1 Wins!'
                     : state.lang === 'id' ? 'Pemain 2 Menang!' : 'Player 2 Wins!'}
             </h2>
             <p className="font-mono-num" style={{ fontSize: '1.3rem', color: '#EAB344', margin: '0 0 1.25rem' }}>
-              {mode === '1P' ? `${hud.p1Score} pts` : `P1 ${hud.p1Score} — P2 ${hud.p2Score}`}
+              {`P1 ${hud.p1Score} — ${mode === '1P' ? 'AI' : 'P2'} ${hud.p2Score}`}
             </p>
             <div style={{ display: 'flex', gap: '0.75rem' }}>
               <button type="button" className="btn btn-primary" onClick={handleRestart}>
@@ -140,7 +140,9 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
       </div>
 
       <p style={{ textAlign: 'center', fontSize: '0.86rem', color: 'var(--ink-secondary)', marginTop: '0.7rem' }}>
-        {hud.phase === 'aimX'
+        {mode === '1P' && hud.turn === 2 && hud.status === 'playing'
+          ? state.lang === 'id' ? 'Giliran AI…' : 'AI is throwing…'
+          : hud.phase === 'aimX'
           ? state.lang === 'id' ? 'Tap / Spasi untuk mengunci garis HORIZONTAL (X)!' : 'Tap / Space to lock HORIZONTAL (X)!'
           : hud.phase === 'aimY'
             ? state.lang === 'id' ? 'Tap / Spasi untuk mengunci VERTIKAL (Y) & lempar arrow!' : 'Tap / Space to lock VERTICAL (Y) & throw!'

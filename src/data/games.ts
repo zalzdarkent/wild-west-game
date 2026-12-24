@@ -141,8 +141,8 @@ export const GAMES: GameDefinition[] = [
       en: 'Throw arrows at a classic 20-sector saloon dartboard! Aim for the gold Bullseye & Double/Triple rings solo or in 2P duel.',
     },
     controlsHint: {
-      id: 'Klik / Tap / Spasi saat bidikan tepat di tengah untuk melempar arrow (5 ronde)',
-      en: 'Click / Tap / Space when the crosshair aligns to throw your arrow (5 rounds)',
+      id: 'Klik / Tap / Spasi saat bidikan tepat di tengah untuk melempar arrow (6 lemparan)',
+      en: 'Click / Tap / Space when the crosshair aligns to throw your arrow (6 throws)',
     },
     players: '1P/2P',
     supports2P: true,

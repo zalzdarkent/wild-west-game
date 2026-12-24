@@ -50,7 +50,7 @@ export function HubView({ onSelectGame, onOpenGacha }: HubViewProps) {
     { scope: hubRef }
   );
 
-  const unlockedCount = state.unlockedGameIds.length;
+  const unlockedCount = GAMES.filter((g) => g.isFullPlayable && state.unlockedGameIds.includes(g.id)).length;
 
   return (
     <div ref={hubRef} className="container main-content">

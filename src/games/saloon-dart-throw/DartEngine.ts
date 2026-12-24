@@ -53,6 +53,7 @@ export class DartEngine {
   private lastHitLabel = '';
   private status: 'playing' | 'gameover' = 'playing';
   private winner: 0 | 1 | 2 = 0;
+  private aiTimer = 0;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -98,11 +99,30 @@ export class DartEngine {
     this.lastHitLabel = '';
     this.status = 'playing';
     this.winner = 0;
+    this.aiTimer = 0;
+    this.emitHud();
+  }
+
+  private isAiTurn(): boolean {
+    return this.mode === '1P' && this.turn === 2;
+  }
+
+  // ponytail: aims at the bull with random scatter, no sector strategy; add if AI feels flat
+  private aiThrow(): void {
+    const spread = this.difficulty === 'easy' ? 170 : this.difficulty === 'medium' ? 120 : 75;
+    const r = Math.random() * spread;
+    const a = Math.random() * Math.PI * 2;
+    this.aimX = CX + Math.cos(a) * r;
+    this.aimY = CY + Math.sin(a) * r;
+    this.aiTimer = 0;
+    this.phase = 'flying';
+    this.flyProgress = 0;
+    sfx.arrowRelease();
     this.emitHud();
   }
 
   triggerAction(): void {
-    if (this.status !== 'playing' || this.phase === 'flying') return;
+    if (this.status !== 'playing' || this.phase === 'flying' || this.isAiTurn()) return;
 
     if (this.phase === 'aimX') {
       sfx.tap();
@@ -165,18 +185,10 @@ export class DartEngine {
     this.particles.popup(this.aimX, this.aimY - 14, res.label, res.bullseye ? '#F5D37E' : '#FFFBF2');
 
     // Check game end
-    const done1P = this.mode === '1P' && this.p1Throws >= MAX_THROWS_PER_PLAYER;
-    const done2P =
-      this.mode === '2P' &&
-      this.p1Throws >= MAX_THROWS_PER_PLAYER &&
-      this.p2Throws >= MAX_THROWS_PER_PLAYER;
-
-    if (done1P || done2P) {
+    if (this.p1Throws >= MAX_THROWS_PER_PLAYER && this.p2Throws >= MAX_THROWS_PER_PLAYER) {
       this.status = 'gameover';
       this.winner =
-        this.mode === '1P'
-          ? 1
-          : this.p1Score > this.p2Score
+        this.p1Score > this.p2Score
             ? 1
             : this.p2Score > this.p1Score
               ? 2
@@ -186,9 +198,7 @@ export class DartEngine {
       return;
     }
 
-    if (this.mode === '2P') {
-      this.turn = this.turn === 1 ? 2 : 1;
-    }
+    this.turn = this.turn === 1 ? 2 : 1;
     this.phase = 'aimX';
     this.oscTime = 0;
     this.emitHud();
@@ -214,7 +224,10 @@ export class DartEngine {
 
     const speed = this.difficulty === 'easy' ? 1.8 : this.difficulty === 'medium' ? 2.5 : 3.35;
 
-    if (this.phase === 'aimX') {
+    if (this.isAiTurn() && this.phase !== 'flying') {
+      this.aiTimer += dt;
+      if (this.aiTimer >= 0.8) this.aiThrow();
+    } else if (this.phase === 'aimX') {
       this.oscTime += dt * speed;
       this.aimX = CX + Math.sin(this.oscTime) * (BOARD_R - 8);
     } else if (this.phase === 'aimY') {
@@ -341,7 +354,7 @@ export class DartEngine {
     }
 
     // Aiming crosshair guides
-    if (this.status === 'playing' && this.phase !== 'flying') {
+    if (this.status === 'playing' && this.phase !== 'flying' && !this.isAiTurn()) {
       ctx.save();
       ctx.strokeStyle = 'rgba(245, 211, 126, 0.85)';
       ctx.lineWidth = 2;

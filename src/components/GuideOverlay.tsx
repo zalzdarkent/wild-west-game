@@ -25,7 +25,7 @@ export function GuideOverlay() {
             selector: '[data-tour="gacha-banner"]',
             section: 'Menu Utama',
             title: '3. Mesin Kapsul Gacha',
-            desc: 'Putar Gacha Game (5★) untuk membuka 5 game terkunci tanpa duplikat, atau Gacha Skin (3★) untuk koleksi eksklusif!',
+            desc: 'Putar Gacha Skin (3★) untuk skin eksklusif. Game baru segera hadir.',
             gesture: 'tap',
           },
           {
@@ -55,7 +55,7 @@ export function GuideOverlay() {
             selector: '[data-tour="gacha-banner"]',
             section: 'Main Menu',
             title: '3. Capsule Gacha Machine',
-            desc: 'Spin Game Gacha (5★) to unlock 5 hidden games with no duplicates, or Skin Gacha (3★) for rare styles!',
+            desc: 'Spin the Skin Gacha (3★) for exclusive skins. New games are coming soon.',
             gesture: 'tap',
           },
           {

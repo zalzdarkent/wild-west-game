@@ -17,7 +17,6 @@ import { PinballGame } from './games/bounce-pinball/PinballGame';
 import { QuickDrawGame } from './games/saloon-quick-draw/QuickDrawGame';
 import { DartGame } from './games/saloon-dart-throw/DartGame';
 import { ArcheryGame } from './games/prairie-archery/ArcheryGame';
-import { PreviewMiniGame } from './games/preview-mini/PreviewMiniGame';
 
 type Screen =
   | { view: 'hub' }
@@ -114,21 +113,6 @@ export function App() {
           onExit={() => setScreen({ view: 'lobby', gameId: 'prairie-archery' })}
         />
       )}
-
-      {screen.view === 'play' &&
-        screen.gameId !== 'cafe-billiard' &&
-        screen.gameId !== 'hexa-territory' &&
-        screen.gameId !== 'bounce-pinball' &&
-        screen.gameId !== 'saloon-quick-draw' &&
-        screen.gameId !== 'saloon-dart-throw' &&
-        screen.gameId !== 'prairie-archery' && (
-          <PreviewMiniGame
-            gameId={screen.gameId}
-            mode={screen.mode}
-            difficulty={screen.difficulty}
-            onExit={() => setScreen({ view: 'lobby', gameId: screen.gameId })}
-          />
-        )}
 
       <TopUpModal open={topUpOpen} onClose={() => setTopUpOpen(false)} />
       <OnboardingModal />

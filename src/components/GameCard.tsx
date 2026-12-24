@@ -17,6 +17,8 @@ interface GameCardProps {
 export function GameCard({ game, isUnlocked, highScore, onSelect }: GameCardProps) {
   const { state, t } = useAppStore();
   const cardRef = useRef<HTMLButtonElement>(null);
+  const soon = !game.isFullPlayable;
+  const locked = soon || !isUnlocked;
 
   const { contextSafe } = useGSAP({ scope: cardRef });
 
@@ -56,11 +58,12 @@ export function GameCard({ game, isUnlocked, highScore, onSelect }: GameCardProp
     <button
       ref={cardRef}
       type="button"
-      className={`coaster-surface coaster-card ${!isUnlocked ? 'coaster-card--locked' : ''}`}
+      className={`coaster-surface coaster-card ${locked ? 'coaster-card--locked' : ''}`}
       style={{ width: '100%' }}
       onMouseEnter={handlePointerEnter}
       onMouseLeave={handlePointerLeave}
       onClick={handleClick}
+      disabled={soon}
     >
       <span className="rivet rivet-tl" aria-hidden="true" />
       <span className="rivet rivet-tr" aria-hidden="true" />
@@ -72,7 +75,7 @@ export function GameCard({ game, isUnlocked, highScore, onSelect }: GameCardProp
           {game.players}
         </span>
 
-        {isUnlocked ? (
+        {!locked ? (
           <span className="badge badge-score font-mono-num">
             <Trophy size={12} aria-hidden="true" />
             {highScore}
@@ -80,14 +83,14 @@ export function GameCard({ game, isUnlocked, highScore, onSelect }: GameCardProp
         ) : (
           <span className="badge badge-lock">
             <Lock size={12} aria-hidden="true" />
-            {t.locked}
+            {soon ? t.comingSoon : t.locked}
           </span>
         )}
       </div>
 
       <div className="coaster-art-wrap">
         <GameArtwork gameId={game.id} alt={game.title} className="coaster-art-img" />
-        {!isUnlocked && (
+        {locked && (
           <div className="coaster-lock-stamp" aria-hidden="true">
             <Lock size={16} />
           </div>
@@ -97,7 +100,7 @@ export function GameCard({ game, isUnlocked, highScore, onSelect }: GameCardProp
       <div>
         <div className="coaster-title">{game.title}</div>
         <div className="coaster-sub">
-          {isUnlocked ? game.subtitle[state.lang] : t.unlockViaGacha}
+          {soon || isUnlocked ? game.subtitle[state.lang] : t.unlockViaGacha}
         </div>
       </div>
     </button>

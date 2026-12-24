@@ -122,7 +122,7 @@ export function BilliardGame({ mode, difficulty, onExit }: BilliardGameProps) {
           {state.lang === 'id' ? 'Lobi' : 'Lobby'}
         </button>
 
-        <div data-tour="billiard-hud" style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <div data-tour="billiard-hud" style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', alignItems: 'stretch', textAlign: 'center' }}>
           <div
             className="badge"
             style={{

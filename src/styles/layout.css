@@ -198,6 +198,7 @@
 
 /* Main Content */
 .main-content {
+  position: relative; /* paint above the fixed backdrop/decor layers */
   flex: 1;
   padding: clamp(1.25rem, 3vw, 2rem) 0 3rem;
 }

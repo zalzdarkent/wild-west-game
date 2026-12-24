@@ -32,15 +32,44 @@ export interface QuickDrawHudState {
 
 const SLOTS = [
   // Back shelf
-  { x: 140, y: 155 },
-  { x: 270, y: 155 },
-  { x: 410, y: 155 },
-  { x: 540, y: 155 },
-  // Front bar counter
-  { x: 195, y: 275 },
-  { x: 340, y: 275 },
-  { x: 485, y: 275 },
+  { x: 140, y: 150 },
+  { x: 270, y: 150 },
+  { x: 410, y: 150 },
+  { x: 540, y: 150 },
+  // Front bar counter (kept left of the revolver)
+  { x: 150, y: 290 },
+  { x: 290, y: 290 },
+  { x: 430, y: 290 },
 ];
+
+// Painted art is optional: until a file exists, the flat shapes below are drawn instead.
+function loadArt(file: string): HTMLImageElement {
+  const img = new Image();
+  img.src = `/assets/ingame/quick-draw/${file}`;
+  return img;
+}
+const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
+
+// Drawn height of each sprite in canvas px; bottom edge sits SPRITE_BASE below the slot centre.
+const SPRITE_H: Record<TargetKind, number> = { bandit: 122, bottle: 112, sheriff: 100 };
+const SPRITE_BASE = 30;
+
+interface Debris {
+  img: HTMLImageElement;
+  sx: number;
+  sy: number;
+  sw: number;
+  sh: number;
+  w: number;
+  h: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rot: number;
+  spin: number;
+  life: number;
+}
 
 export class QuickDrawEngine {
   private ctx: CanvasRenderingContext2D;
@@ -65,6 +94,16 @@ export class QuickDrawEngine {
   private crosshairX = QD_WIDTH / 2;
   private crosshairY = QD_HEIGHT / 2;
   private shake = 0;
+  private recoil = 0;
+  private holes: { x: number; y: number }[] = [];
+  private debris: Debris[] = [];
+  private art = {
+    bg: loadArt('bg.jpg'),
+    revolver: loadArt('revolver.png'),
+    bandit: loadArt('bandit.png'),
+    bottle: loadArt('bottle.png'),
+    sheriff: loadArt('sheriff.png'),
+  };
   private status: 'playing' | 'gameover' = 'playing';
 
   constructor(
@@ -105,6 +144,9 @@ export class QuickDrawEngine {
     this.spawnTimer = 0.3;
     this.shake = 0;
     this.muzzleFlash = 0;
+    this.recoil = 0;
+    this.holes = [];
+    this.debris = [];
     this.status = 'playing';
     this.emitHud();
   }
@@ -140,6 +182,8 @@ export class QuickDrawEngine {
     this.flashX = x;
     this.flashY = y;
     this.shake = 0.12;
+    this.recoil = 1;
+    this.particles.burst(x, y, 'rgba(225, 214, 196, 0.7)', 5, 35, -90); // smoke drifts up
     sfx.gunshot();
 
     let hitSomething = false;
@@ -148,7 +192,15 @@ export class QuickDrawEngine {
       const tgt = this.targets[i];
       if (tgt.hit || tgt.popProgress < 0.35) continue;
       const drawY = tgt.y + (1 - tgt.popProgress) * 48;
-      if (Math.hypot(x - tgt.x, y - drawY) <= tgt.r + 6) {
+      const img = this.art[tgt.kind];
+      const h = SPRITE_H[tgt.kind];
+      const inside = ready(img)
+        ? Math.abs(x - tgt.x) <= (h * img.naturalWidth) / img.naturalHeight / 2 + 4 &&
+          y <= drawY + SPRITE_BASE &&
+          y >= drawY + SPRITE_BASE - h - 4
+        : Math.hypot(x - tgt.x, y - drawY) <= tgt.r + 6;
+      if (inside) {
+        if (ready(img)) this.shatter(img, tgt.x, drawY + SPRITE_BASE - h / 2, h);
         tgt.hit = true;
         hitSomething = true;
         if (tgt.kind === 'sheriff') {
@@ -182,11 +234,38 @@ export class QuickDrawEngine {
     }
 
     if (!hitSomething) {
+      this.holes.push({ x, y });
+      if (this.holes.length > 12) this.holes.shift();
       this.combo = 0;
       this.particles.burst(x, y, '#D9C5B2', 6, 90, 180);
     }
 
     this.emitHud();
+  }
+
+  // Break a hit sprite into 3x3 pieces that fly apart
+  private shatter(img: HTMLImageElement, cx: number, cy: number, h: number): void {
+    const w = (h * img.naturalWidth) / img.naturalHeight;
+    for (let i = 0; i < 9; i++) {
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      this.debris.push({
+        img,
+        sx: (col * img.naturalWidth) / 3,
+        sy: (row * img.naturalHeight) / 3,
+        sw: img.naturalWidth / 3,
+        sh: img.naturalHeight / 3,
+        w: w / 3,
+        h: h / 3,
+        x: cx + (col - 1) * (w / 3),
+        y: cy + (row - 1) * (h / 3),
+        vx: (col - 1) * 140 + (Math.random() - 0.5) * 90,
+        vy: (row - 2) * 110 - Math.random() * 90,
+        rot: 0,
+        spin: (Math.random() - 0.5) * 14,
+        life: 0.7,
+      });
+    }
   }
 
   private emitHud(): void {
@@ -228,6 +307,16 @@ export class QuickDrawEngine {
     this.particles.update(dt);
     if (this.muzzleFlash > 0) this.muzzleFlash = Math.max(0, this.muzzleFlash - dt);
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt);
+    this.recoil = Math.max(0, this.recoil - dt * 6);
+    for (let i = this.debris.length - 1; i >= 0; i--) {
+      const d = this.debris[i];
+      d.life -= dt;
+      d.vy += 700 * dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.rot += d.spin * dt;
+      if (d.life <= 0) this.debris.splice(i, 1);
+    }
 
     if (this.status !== 'playing') return;
 
@@ -263,7 +352,7 @@ export class QuickDrawEngine {
     for (let i = this.targets.length - 1; i >= 0; i--) {
       const t = this.targets[i];
       if (t.hit) {
-        t.popProgress -= dt * 7;
+        t.popProgress -= ready(this.art[t.kind]) ? 1 : dt * 7;
         if (t.popProgress <= 0) this.targets.splice(i, 1);
       } else {
         t.life -= dt;
@@ -281,16 +370,33 @@ export class QuickDrawEngine {
     const ctx = this.ctx;
     const pal = this.skin.palette;
 
-    // Saloon back wall wood planks
-    ctx.fillStyle = pal.surface;
-    ctx.fillRect(0, 0, QD_WIDTH, QD_HEIGHT);
-    ctx.strokeStyle = 'rgba(0,0,0,0.25)';
-    ctx.lineWidth = 2;
-    for (let x = 0; x < QD_WIDTH; x += 68) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, QD_HEIGHT);
-      ctx.stroke();
+    const painted = ready(this.art.bg);
+    if (painted) {
+      // cover-fit
+      const { bg } = this.art;
+      const k = Math.max(QD_WIDTH / bg.naturalWidth, QD_HEIGHT / bg.naturalHeight);
+      const w = bg.naturalWidth * k;
+      const h = bg.naturalHeight * k;
+      ctx.drawImage(bg, (QD_WIDTH - w) / 2, (QD_HEIGHT - h) / 2, w, h);
+      if (!this.skin.isDefault) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'soft-light';
+        ctx.fillStyle = pal.surface;
+        ctx.fillRect(0, 0, QD_WIDTH, QD_HEIGHT);
+        ctx.restore();
+      }
+    } else {
+      // Saloon back wall wood planks
+      ctx.fillStyle = pal.surface;
+      ctx.fillRect(0, 0, QD_WIDTH, QD_HEIGHT);
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+      ctx.lineWidth = 2;
+      for (let x = 0; x < QD_WIDTH; x += 68) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, QD_HEIGHT);
+        ctx.stroke();
+      }
     }
 
     ctx.save();
@@ -305,6 +411,30 @@ export class QuickDrawEngine {
         const isBack = t.y < 200;
         if (isBack !== back) continue;
         const y = t.y + (1 - t.popProgress) * 48;
+
+        const img = this.art[t.kind];
+        if (ready(img)) {
+          const h = SPRITE_H[t.kind];
+          const w = (h * img.naturalWidth) / img.naturalHeight;
+          const base = t.y + SPRITE_BASE;
+          if (!t.hit) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(t.x - w, 0, w * 2, base); // rise from behind the ledge
+            ctx.clip();
+            ctx.drawImage(img, t.x - w / 2, base - h * t.popProgress, w, h);
+            if (t.kind === 'sheriff') {
+              // the painted badge needs a clear "don't shoot" cue
+              ctx.fillStyle = '#A3221F';
+              ctx.font = '800 17px "Outfit", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('NO!', t.x, base - h * t.popProgress + h * 0.43);
+            }
+            ctx.restore();
+          }
+          continue;
+        }
 
         ctx.save();
         ctx.translate(t.x, y);
@@ -367,19 +497,53 @@ export class QuickDrawEngine {
       }
     };
 
-    // Draw back targets then shelf
-    drawTargetsLayer(true);
-    ctx.fillStyle = pal.primary;
-    ctx.fillRect(0, 185, QD_WIDTH, 22);
-    ctx.fillStyle = 'rgba(0,0,0,0.28)';
-    ctx.fillRect(0, 207, QD_WIDTH, 12);
+    // Bullet holes sit on the wall, behind targets
+    ctx.fillStyle = 'rgba(22, 12, 6, 0.75)';
+    for (const hole of this.holes) {
+      ctx.beginPath();
+      ctx.arc(hole.x, hole.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    // Draw front targets then bar counter
+    // Back targets, shelf, front targets, counter (a painted background already has both ledges)
+    drawTargetsLayer(true);
+    if (!painted) {
+      ctx.fillStyle = pal.primary;
+      ctx.fillRect(0, 185, QD_WIDTH, 22);
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(0, 207, QD_WIDTH, 12);
+    }
     drawTargetsLayer(false);
-    ctx.fillStyle = '#4A2B1D';
-    ctx.fillRect(0, 308, QD_WIDTH, QD_HEIGHT - 308);
-    ctx.fillStyle = pal.secondary;
-    ctx.fillRect(0, 304, QD_WIDTH, 6);
+    if (!painted) {
+      ctx.fillStyle = '#4A2B1D';
+      ctx.fillRect(0, 308, QD_WIDTH, QD_HEIGHT - 308);
+      ctx.fillStyle = pal.secondary;
+      ctx.fillRect(0, 304, QD_WIDTH, 6);
+    }
+
+    for (const d of this.debris) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, d.life * 2.5);
+      ctx.translate(d.x, d.y);
+      ctx.rotate(d.rot);
+      ctx.drawImage(d.img, d.sx, d.sy, d.sw, d.sh, -d.w / 2, -d.h / 2, d.w, d.h);
+      ctx.restore();
+    }
+
+    // Revolver in hand: follows the aim, kicks on fire, dips while reloading
+    const gun = this.art.revolver;
+    if (ready(gun)) {
+      const h = 210;
+      const w = (h * gun.naturalWidth) / gun.naturalHeight;
+      ctx.save();
+      ctx.translate(
+        QD_WIDTH * 0.82 + (this.crosshairX - QD_WIDTH / 2) * 0.2,
+        QD_HEIGHT + 36 + this.recoil * 22 + (this.reloading ? 70 : 0)
+      );
+      ctx.rotate((this.crosshairX / QD_WIDTH - 0.5) * 0.25 + this.recoil * 0.16);
+      ctx.drawImage(gun, -w / 2, -h, w, h);
+      ctx.restore();
+    }
 
     // Muzzle flash burst
     if (this.muzzleFlash > 0) {
@@ -391,8 +555,6 @@ export class QuickDrawEngine {
 
     // Crosshair sight
     if (this.status === 'playing') {
-      ctx.strokeStyle = pal.highlight;
-      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(this.crosshairX, this.crosshairY, 16, 0, Math.PI * 2);
       ctx.moveTo(this.crosshairX - 24, this.crosshairY);
@@ -403,6 +565,12 @@ export class QuickDrawEngine {
       ctx.lineTo(this.crosshairX, this.crosshairY - 9);
       ctx.moveTo(this.crosshairX, this.crosshairY + 9);
       ctx.lineTo(this.crosshairX, this.crosshairY + 24);
+      // dark rim first so the sight reads on light wood
+      ctx.strokeStyle = 'rgba(20, 10, 4, 0.8)';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.strokeStyle = '#FFF3D6';
+      ctx.lineWidth = 2;
       ctx.stroke();
     }
 
