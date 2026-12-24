@@ -73,9 +73,10 @@ export function createFixedLoop({ update, render }: LoopCallbacks) {
 export function setupHiDPICanvas(
   canvas: HTMLCanvasElement,
   logicalWidth: number,
-  logicalHeight: number
+  logicalHeight: number,
+  minScale = 1
 ): CanvasRenderingContext2D {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.max(minScale, Math.min(window.devicePixelRatio || 1, 2));
   canvas.width = Math.round(logicalWidth * dpr);
   canvas.height = Math.round(logicalHeight * dpr);
   const ctx = canvas.getContext('2d');

@@ -59,6 +59,52 @@ function tone(
   osc.stop(now + duration + 0.02);
 }
 
+let noiseBuffer: AudioBuffer | null = null;
+let bus: AudioNode | null = null;
+
+// Filtered white-noise burst: the raw material for gunshots, clicks and breaking things.
+// Goes through a compressor so layered bursts stay loud without clipping.
+function noise(
+  duration: number,
+  type: BiquadFilterType,
+  freq: number,
+  volume: number,
+  delay = 0,
+  endFreq = freq
+): void {
+  const ctx = getContext();
+  if (!ctx) return;
+  if (!noiseBuffer || noiseBuffer.sampleRate !== ctx.sampleRate) {
+    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  if (!bus || bus.context !== ctx) {
+    bus = ctx.createDynamicsCompressor();
+    bus.connect(ctx.destination);
+  }
+
+  const now = ctx.currentTime + delay;
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = type;
+  filter.frequency.setValueAtTime(freq, now);
+  filter.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(volume, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  src.connect(filter).connect(gain).connect(bus);
+  src.start(now, Math.random() * 0.4);
+  src.stop(now + duration);
+}
+
+// One piece of metal clacking against another
+function click(delay: number, freq: number, volume: number): void {
+  noise(0.022, 'bandpass', freq, volume, delay);
+  tone(freq * 0.62, 0.03, 'square', volume * 0.07, delay);
+}
+
 export const sfx = {
   tap() {
     tone(520, 0.055, 'triangle', 0.09, 0, 380);
@@ -138,12 +184,35 @@ export const sfx = {
     tone(160, 0.12, 'sine', 0.1, 0.06, 95);
   },
   gunshot() {
-    tone(190, 0.08, 'sawtooth', 0.14, 0, 52);
-    tone(95, 0.11, 'square', 0.09, 0.015, 42);
+    noise(0.05, 'highpass', 1800, 0.45); // crack
+    noise(0.32, 'lowpass', 3800, 0.42, 0, 260); // blast
+    tone(150, 0.2, 'sine', 0.24, 0, 42); // chest thump
+    noise(0.3, 'lowpass', 1100, 0.12, 0.12, 240); // slap off the saloon wall
+    noise(0.34, 'lowpass', 700, 0.06, 0.27, 180);
   },
+  // Spans the 0.55 s reload: gate opens, six rounds drop in, hammer cocks
   reload() {
-    tone(420, 0.045, 'square', 0.07, 0, 520);
-    tone(620, 0.05, 'triangle', 0.08, 0.08, 720);
+    click(0, 1900, 0.5);
+    for (let i = 0; i < 6; i++) click(0.08 + i * 0.052, 3200 + (i % 2) * 500, 0.28);
+    click(0.43, 1500, 0.55);
+    click(0.5, 2300, 0.65);
+  },
+  dryFire() {
+    click(0, 2600, 0.4);
+  },
+  glassBreak() {
+    noise(0.22, 'highpass', 3500, 0.5);
+    for (let i = 0; i < 5; i++) {
+      tone(2200 + Math.random() * 3200, 0.09, 'sine', 0.05, i * 0.022);
+    }
+  },
+  woodHit() {
+    noise(0.1, 'bandpass', 650, 0.9, 0, 300);
+    tone(180, 0.09, 'triangle', 0.16, 0, 90);
+  },
+  badgeDing() {
+    tone(1318, 0.5, 'sine', 0.12);
+    tone(1975, 0.38, 'sine', 0.07);
   },
   arrowRelease() {
     tone(360, 0.1, 'triangle', 0.1, 0, 150);

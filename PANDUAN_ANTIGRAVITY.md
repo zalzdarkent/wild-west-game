@@ -10,7 +10,8 @@ Untuk dipakai dengan Antigravity CLI. Kerjakan **satu game per sesi**.
 
 ```text
 Baca PANDUAN_ANTIGRAVITY.md. Kerjakan game <nama game> saja, ikuti bagian 1 (formula),
-bagian game tersebut (bagian 3 atau 4), mekaniknya di bagian 7, dan bagian 5 (cek selesai). Gambar mentah ada di assets-raw/<folder>/.
+bagian game tersebut (bagian 3 atau 4), mekaniknya di bagian 7, suaranya di bagian 8,
+dan bagian 5 (cek selesai). Gambar mentah ada di assets-raw/<folder>/.
 Contoh acuan: src/games/saloon-quick-draw/QuickDrawEngine.ts.
 Kerjakan Tahap A dulu, tunjukkan screenshot, tunggu persetujuanku sebelum Tahap B.
 Jangan commit sebelum aku minta.
@@ -37,6 +38,8 @@ Jangan commit sebelum aku minta.
 - **Geometri yang menentukan skor atau fisika tetap digambar kode** (sektor dart, bantalan billiard, dinding pinball). Generator gambar tidak presisi.
 - Koordinat memakai ukuran logis canvas (tertulis di tiap game). Setel posisi setelah melihat gambar latar.
 - Skin non-default: lapisi latar dengan `soft-light` warna `pal.surface`, seperti Quick Draw.
+- Area main mengisi penuh kartu dan membesar mengikuti tinggi layar (lihat `maxWidth` di `QuickDrawGame.tsx`, tanpa `maxWidth` pada canvas, dan `setupHiDPICanvas(..., 2)` agar tidak buram).
+- Ikon di HUD harus mirip bendanya (peluru Quick Draw berbentuk selongsong), bukan kotak.
 - Tanpa library baru. Canvas 2D dan `engine/particles.ts` sudah cukup.
 
 **Tahap A = tampilan dan rasa. Tahap B = isi permainan.**
@@ -282,6 +285,7 @@ Saran urutan: Connect 4, Memory, Laser Mirror, Rhythm, Drift.
 - [ ] Tetap jalan saat folder `public/assets/ingame/<game>/` tidak ada.
 - [ ] HUD dan overlay tur terlihat.
 - [ ] Ganti skin tetap ada bedanya.
+- [ ] Tiap aksi penting bersuara (bagian 8), tidak pecah, dan diam saat speaker dimatikan.
 - [ ] `CHECKLIST_PERBAIKAN.md` diperbarui.
 
 ## 6. Di luar gameplay (sebelum berjualan)
@@ -398,3 +402,122 @@ Urutan kesulitan selalu **Mudah / Sedang / Sulit**. Semua game: skor dikirim lew
 - AI mengingat kartu yang pernah terbuka dengan peluang 35% / 65% / 90%.
 - Kartu khusus (Sulit): **Dinamit** mengacak posisi 4 kartu, **Sheriff** mengintip 1 kartu 2 dtk.
 - Ketukan diabaikan selama animasi balik.
+
+---
+
+## 8. Suara gameplay
+
+Acuan: suara Quick Draw di `src/audio/sfx.ts` (`gunshot`, `reload`, `dryFire`, `glassBreak`, `woodHit`, `badgeDing`).
+
+### 8.1 Prinsip
+
+- Suara harus terdengar seperti **bendanya**, bukan "beep". Nada murni hanya untuk logam berdering, musik, dan jingle.
+- Lapisan: **serangan** (letupan atau klik) + **badan** (noise tersaring) + **ekor** (gema atau dering).
+- Tiap aksi pemain bersuara pada frame yang sama. Meleset juga bersuara.
+- Variasikan sedikit tiap kali (frekuensi +-6%) agar tidak terasa diulang.
+- Durasi suara mengikuti animasi (contoh: reload 0,55 dtk).
+
+### 8.2 Bahan yang tersedia di `sfx.ts`
+
+| Fungsi | Guna |
+|---|---|
+| `noise(durasi, tipeFilter, frekuensi, volume, jeda, frekuensiAkhir)` | Letupan, gesekan, pecahan, angin, kayu |
+| `tone(frekuensi, durasi, gelombang, volume, jeda, frekuensiAkhir)` | Dentum rendah, dering logam, jingle |
+| `click(jeda, frekuensi, volume)` | Benturan logam kecil (mekanisme) |
+
+Aturan volume: puncak gabungan **di bawah 1,0**. `noise` lewat kompresor, `tone` tidak. Suara yang sering berulang (gesekan, pantulan) pakai 0,05-0,2; momen besar 0,3-0,5. Suara dari tumbukan fisika dibatasi (maks 1 kali tiap 40 ms) agar tidak menumpuk.
+
+Semua suara harus lewat `getContext()` supaya tombol mute tetap bekerja. Suara panjang (tali busur ditarik, bola menggelinding) harus bisa dihentikan, termasuk saat keluar dari game.
+
+### 8.3 Daftar suara per game
+
+Resep adalah titik awal dan **belum didengar**. Setel dengan telinga.
+
+**Prairie Archery** (sekarang: `arrowRelease`, `arrowThud`, `stackTopple`)
+
+| Momen | Resep |
+|---|---|
+| Menarik tali | `noise` bandpass 300-700, pelan, nada derit naik mengikuti `power` |
+| Melepas | "twang": `tone` triangle 220→90 0,18 dtk + `noise` highpass 2000 0,06 dtk |
+| Panah terbang | desing: `noise` bandpass 1800→700 0,4 dtk, pelan |
+| Kena jerami | `noise` lowpass 900→250 0,12 dtk + `tone` 120→60 |
+| Bullseye | suara kena + dering 1318 dan 1975 Hz |
+| Meleset ke tanah | `noise` lowpass 400 0,15 dtk |
+| Balon / angin | letupan `noise` highpass 1500 0,05 dtk / latar `noise` lowpass 300 mengikuti kekuatan angin |
+
+**Saloon Dart Throw** (sekarang: `arrowRelease`, `arrowThud`, `tap`)
+
+| Momen | Resep |
+|---|---|
+| Kunci X / Y | `click` 2400 / 3000 |
+| Lempar | `noise` bandpass 1200→2600 0,14 dtk |
+| Menancap | `noise` bandpass 1400 0,03 dtk + `tone` 140→80 0,07 dtk |
+| Kena kawat | `click` 4200 + dering 2600 pendek |
+| Double / Triple | menancap + 1 / 2 dering naik |
+| Bullseye | menancap + lonceng 880 dan 1320 |
+| Bust (301) | `tone` sawtooth 200→90 |
+
+**Bounce Pinball** (sekarang: `flipper`, `bumper`, `stackTopple`, `gameOver`)
+
+| Momen | Resep |
+|---|---|
+| Flipper | solenoid: `noise` lowpass 700 0,04 dtk + `click` 1100 |
+| Pelontar | pegas: `tone` 90→300 saat ditahan, `noise` + `click` saat lepas |
+| Bumper | lonceng 660 + 1320, naik mengikuti kombo, + `click` |
+| Dinding / rel | `click` 1800, volume mengikuti kecepatan |
+| Target jatuh | `noise` bandpass 500 0,08 dtk |
+| Ramp / jackpot | arpeggio naik / arpeggio + deretan lonceng |
+| Bola hilang | `tone` 300→70 0,5 dtk |
+
+**Cafe Billiard** (sekarang: `billiardStrike`, `billiardHit`, `billiardCushion`, `billiardPocket`)
+
+| Momen | Resep |
+|---|---|
+| Pukulan stik | `noise` bandpass 2200 0,025 dtk + `tone` 190, volume mengikuti tenaga |
+| Bola ke bola | `noise` highpass 2500 0,018 dtk + `tone` 2100→1700 0,03 dtk |
+| Bantalan | `noise` lowpass 500 0,06 dtk |
+| Masuk lubang | kulit: `noise` lowpass 600 0,1 dtk, lalu 2 `click` rendah menggelinding |
+| Break | tumpukan 6-8 bola-ke-bola berjarak 8-20 ms |
+| Foul | `tone` sawtooth 180→100 |
+
+**Hexa Territory** (sekarang: `hexPlace`, `hexCapture`, `victory`, `gameOver`)
+
+| Momen | Resep |
+|---|---|
+| Pilih bidak | `click` 1400 pelan |
+| Gandakan | keramik: `click` 2200 + `tone` 520 0,08 dtk |
+| Lompat | desing pendek, lalu ketuk keramik saat mendarat |
+| Rebut | tiap petak berbalik: `click` + nada naik (jeda 0,08 dtk, sama dengan animasi) |
+| Dinamit / Sheriff | ledakan (`noise` lowpass 1500→100) / dering lencana |
+
+**Game yang belum dibuat**
+
+| Game | Suara wajib |
+|---|---|
+| Connect 4 | koin meluncur (`noise` bandpass 900), pantulan kayu 2 kali makin pelan, garis menang (arpeggio) |
+| Rhythm Barista | lagu 3 buah, biji kopi, tuang susu (`noise` bandpass panjang), Perfect/Good/Miss berbeda jelas |
+| Drift Meja Mini | mesin (`sawtooth` mengikuti kecepatan), decit ban (`noise` bandpass saat drift), tabrak cangkir, hitung mundur |
+| Laser Mirror | cermin berputar (`click` ganda), dengung sinar pelan, lentera menyala (akor), level selesai |
+| Memory Flip Duel | balik kartu (`noise` highpass 0,08 dtk), cocok (2 nada naik), salah (2 nada turun), dinamit |
+
+**Seluruh aplikasi:** tombol (`click` kayu), buka menu, putar gacha, hadiah langka, menang, kalah.
+
+### 8.4 Suasana dan musik (belum ada)
+
+- Latar saloon per game: gumaman dan derit kayu (volume <= 0,05), angin untuk Archery.
+- Musik piano saloon pendek berulang, dibuat dengan Web Audio atau file CC0.
+- Tambahkan sakelar **musik** terpisah dari **efek** (sekarang hanya ada satu tombol mute). Musik mulai setelah interaksi pertama.
+
+### 8.5 Rekaman asli (opsional, hasil paling realistis)
+
+- Pakai hanya file berlisensi **CC0** (misalnya dari freesound.org atau kenney.nl, cek lisensi tiap file). Catat sumbernya di `public/assets/sfx/SUMBER.md`.
+- Simpan sebagai `public/assets/sfx/<game>/<momen>.mp3` atau `.ogg`, mono, pendek.
+- Muat sekali ke `AudioBuffer`; jika file tidak ada, pakai suara buatan kode sebagai cadangan (pola yang sama dengan gambar).
+
+### 8.6 Cek suara
+
+- [ ] Didengar dengan speaker dan earphone.
+- [ ] Puncak diukur dengan `OfflineAudioContext`, di bawah 1,0.
+- [ ] Tidak menumpuk saat banyak tumbukan.
+- [ ] Mute mematikan semuanya, termasuk suara panjang dan musik.
+- [ ] Tidak ada suara tersisa setelah keluar dari game.

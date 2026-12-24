@@ -112,7 +112,7 @@ export class QuickDrawEngine {
     skin: SkinDefinition,
     onHudChange: (hud: QuickDrawHudState) => void
   ) {
-    this.ctx = setupHiDPICanvas(canvas, QD_WIDTH, QD_HEIGHT);
+    this.ctx = setupHiDPICanvas(canvas, QD_WIDTH, QD_HEIGHT, 2);
     this.difficulty = difficulty;
     this.skin = skin;
     this.onHudChange = onHudChange;
@@ -172,7 +172,7 @@ export class QuickDrawEngine {
     this.crosshairY = y;
 
     if (this.ammo <= 0) {
-      sfx.error();
+      sfx.dryFire();
       this.particles.popup(x, y - 10, 'RELOAD!', '#F5D37E');
       return;
     }
@@ -206,10 +206,13 @@ export class QuickDrawEngine {
         if (tgt.kind === 'sheriff') {
           this.combo = 0;
           this.score = Math.max(0, this.score - 150);
+          sfx.badgeDing();
           sfx.error();
           this.particles.burst(tgt.x, drawY, '#C23B3B', 14, 150, 260);
           this.particles.popup(tgt.x, drawY - 18, '-150 FOUL', '#FF8A80');
         } else {
+          if (tgt.kind === 'bottle') sfx.glassBreak();
+          else sfx.woodHit();
           this.combo = Math.min(8, this.combo + 1);
           const base = tgt.kind === 'bottle' ? 180 : 100;
           const pts = base + (this.combo - 1) * 25;
@@ -370,6 +373,7 @@ export class QuickDrawEngine {
     const ctx = this.ctx;
     const pal = this.skin.palette;
 
+    ctx.imageSmoothingQuality = 'high'; // sprites are drawn well below source size
     const painted = ready(this.art.bg);
     if (painted) {
       // cover-fit

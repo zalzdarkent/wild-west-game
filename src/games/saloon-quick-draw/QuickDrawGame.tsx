@@ -16,6 +16,19 @@ interface QuickDrawGameProps {
   onExit: () => void;
 }
 
+// Revolver round: lead nose, brass case, rim. Spent rounds are faded.
+function Cartridge({ spent }: { spent: boolean }) {
+  return (
+    <svg width="15" height="36" viewBox="0 0 15 36" aria-hidden="true" style={{ opacity: spent ? 0.22 : 1 }}>
+      <path d="M3 14V8.5C3 4 5 1 7.5 1S12 4 12 8.5V14Z" fill="#8D8F96" stroke="#3B2A1A" />
+      <path d="M2.5 14h10v17h-10Z" fill="#D9A441" stroke="#3B2A1A" />
+      <path d="M1 31h13v4H1Z" fill="#B7822C" stroke="#3B2A1A" />
+      <path d="M5 16v13" stroke="#F6D98A" strokeWidth="2" />
+      <path d="M5.5 5.5 5 12" stroke="#D5D7DC" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
   const { state, getEquippedSkin, recordGameResult, completeGameTour } = useAppStore();
   const skin = getEquippedSkin('saloon-quick-draw');
@@ -67,7 +80,7 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
   };
 
   return (
-    <div className="container main-content" style={{ maxWidth: 780 }}>
+    <div className="container main-content" style={{ maxWidth: `min(900px, max(700px, calc((100dvh - 270px) * ${QD_WIDTH / QD_HEIGHT} + 30px)))` }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', gap: '0.5rem', flexWrap: 'wrap' }}>
         <button type="button" className="btn btn-outline" onClick={onExit}>
           <ArrowLeft size={18} />
@@ -102,7 +115,6 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
           }}
           style={{
             width: '100%',
-            maxWidth: QD_WIDTH,
             aspectRatio: `${QD_WIDTH} / ${QD_HEIGHT}`,
             display: 'block',
             margin: '0 auto',
@@ -137,16 +149,7 @@ export function QuickDrawGame({ difficulty, onExit }: QuickDrawGameProps) {
       <div className="coaster-surface" data-tour="qd-reload" style={{ marginTop: '0.75rem', padding: '0.65rem 1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           {Array.from({ length: 6 }).map((_, i) => (
-            <span
-              key={i}
-              style={{
-                width: 14,
-                height: 22,
-                borderRadius: '4px 4px 2px 2px',
-                background: i < hud.ammo ? 'var(--accent-star)' : 'var(--surface-muted)',
-                border: '1.5px solid var(--border-strong)',
-              }}
-            />
+            <Cartridge key={i} spent={i >= hud.ammo} />
           ))}
         </div>
 
