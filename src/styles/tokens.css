@@ -1,0 +1,198 @@
+/* ==========================================================================
+   Kafe Arcade Design System Tokens — Cozy Retro Diner & Board Cafe
+   Reference: DESIGN.md
+   ========================================================================== */
+
+:root,
+[data-theme='light'] {
+  /* Surfaces */
+  --bg-table: #f7f1e5;
+  --bg-table-grain: #efe5d3;
+  --surface-coaster: #fffbf2;
+  --surface-elevated: #ffffff;
+  --surface-muted: #f2e8d7;
+  --bar-roast: #2c1e18;
+  --bar-roast-subtle: #3d2b22;
+
+  /* Typography & Ink */
+  --ink-primary: #2a1f1a;
+  --ink-secondary: #6b5b53;
+  --ink-on-dark: #f7f1e5;
+  --ink-on-accent: #fffbf2;
+
+  /* Borders & Elevation */
+  --border-coaster: #dfd3c0;
+  --border-strong: #c9b99f;
+  --shadow-coaster: 0 4px 14px rgba(44, 30, 24, 0.08), 0 1px 2px rgba(44, 30, 24, 0.06);
+  --shadow-coaster-hover: 0 12px 26px rgba(44, 30, 24, 0.14), 0 2px 6px rgba(44, 30, 24, 0.08);
+  --shadow-modal: 0 24px 60px rgba(24, 15, 10, 0.34);
+
+  /* Brand & Semantic Accents */
+  --accent-primary: #c85a32;
+  --accent-primary-hover: #b04a26;
+  --accent-primary-soft: rgba(200, 90, 50, 0.12);
+  --accent-secondary: #5a7d5b;
+  --accent-secondary-hover: #49694a;
+  --accent-secondary-soft: rgba(90, 125, 91, 0.14);
+  --accent-star: #d99b26;
+  --accent-star-soft: rgba(217, 155, 38, 0.16);
+  --danger: #c23b3b;
+  --danger-soft: rgba(194, 59, 59, 0.12);
+
+  /* Rarity Palette */
+  --rarity-common: #8c7b70;
+  --rarity-rare: #5a7d5b;
+  --rarity-epic: #c85a32;
+  --rarity-legendary: #d99b26;
+
+  /* Typography Stacks */
+  --font-display: 'Fraunces', ui-serif, serif;
+  --font-body: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Radii & Spacing */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-coaster: 18px;
+  --radius-pill: 999px;
+}
+
+[data-theme='dark'] {
+  --bg-table: #18120f;
+  --bg-table-grain: #201814;
+  --surface-coaster: #261d18;
+  --surface-elevated: #31251f;
+  --surface-muted: #2d221c;
+  --bar-roast: #120d0b;
+  --bar-roast-subtle: #241b16;
+
+  --ink-primary: #f5ead8;
+  --ink-secondary: #b5a599;
+  --ink-on-dark: #f5ead8;
+  --ink-on-accent: #fffbf2;
+
+  --border-coaster: #3d2f27;
+  --border-strong: #534036;
+  --shadow-coaster: 0 4px 16px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-coaster-hover: 0 14px 28px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-modal: 0 28px 64px rgba(0, 0, 0, 0.65);
+
+  --accent-primary: #df6f46;
+  --accent-primary-hover: #ea7e56;
+  --accent-primary-soft: rgba(223, 111, 70, 0.16);
+  --accent-secondary: #739e74;
+  --accent-secondary-hover: #83af84;
+  --accent-secondary-soft: rgba(115, 158, 116, 0.18);
+  --accent-star: #eab344;
+  --accent-star-soft: rgba(234, 179, 68, 0.18);
+  --danger: #e05a5a;
+  --danger-soft: rgba(224, 90, 90, 0.16);
+
+  --rarity-common: #a6978d;
+  --rarity-rare: #739e74;
+  --rarity-epic: #df6f46;
+  --rarity-legendary: #eab344;
+}
+
+/* Base Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-table);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Subtle Retro Diner Cafe Tabletop Wood/Cardboard Grain */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle at 18% 12%, var(--bg-table-grain) 0%, transparent 45%),
+    radial-gradient(circle at 82% 85%, var(--bg-table-grain) 0%, transparent 48%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 38px,
+      rgba(138, 108, 82, 0.03) 38px,
+      rgba(138, 108, 82, 0.03) 40px
+    );
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Coaster Card Base */
+.coaster-surface {
+  background-color: var(--surface-coaster);
+  border: 1.5px solid var(--border-coaster);
+  border-radius: var(--radius-coaster);
+  box-shadow: var(--shadow-coaster);
+  position: relative;
+}
+
+.coaster-surface::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed var(--border-coaster);
+  border-radius: calc(var(--radius-coaster) - 5px);
+  pointer-events: none;
+  opacity: 0.75;
+}

@@ -1,0 +1,215 @@
+/* ==========================================================================
+   SVG & Micro-Interaction Animations (Compositor-Only + Reduced-Motion Safe)
+   Reference: svg-animation & gsap-performance skills
+   ========================================================================== */
+
+/* Stroke draw-on using pathLength="1" normalization */
+@keyframes svg-draw-loop {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0.25;
+  }
+  45% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  75% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0.25;
+  }
+}
+
+@keyframes svg-steam-rise {
+  0% {
+    transform: translateY(4px) scaleY(0.92);
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.85;
+  }
+  70% {
+    stroke-dashoffset: 0;
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-6px) scaleY(1.06);
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes svg-float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3.5px);
+  }
+}
+
+@keyframes svg-sway-tray {
+  0%,
+  100% {
+    transform: translateX(-3px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateX(3px) rotate(1.5deg);
+  }
+}
+
+@keyframes svg-pulse-hex {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+
+@keyframes svg-pinball-bounce {
+  0%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  33% {
+    transform: translate(11px, -13px);
+  }
+  66% {
+    transform: translate(-9px, -8px);
+  }
+}
+
+@keyframes svg-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes svg-card-flip {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.86) translateY(-2px);
+  }
+}
+
+@keyframes svg-coin-drop {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  40% {
+    transform: translateY(-7px);
+  }
+  65% {
+    transform: translateY(0px);
+  }
+  78% {
+    transform: translateY(-2.5px);
+  }
+}
+
+/* Utility classes for inline SVG sub-elements */
+.svg-anim-steam {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: svg-steam-rise 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.svg-anim-steam-delay {
+  animation-delay: 0.85s;
+}
+
+.svg-anim-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: svg-draw-loop 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.svg-anim-float {
+  animation: svg-float-gentle 3.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.svg-anim-sway {
+  animation: svg-sway-tray 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.svg-anim-hex {
+  animation: svg-pulse-hex 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.svg-anim-pinball {
+  animation: svg-pinball-bounce 2.2s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.svg-anim-spin {
+  animation: svg-spin-slow 9s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.svg-anim-flip {
+  animation: svg-card-flip 3s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.svg-anim-coin {
+  animation: svg-coin-drop 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Pause decorative SVG animations while an active Canvas game is running */
+body[data-game-active='true'] .svg-anim-steam,
+body[data-game-active='true'] .svg-anim-draw,
+body[data-game-active='true'] .svg-anim-float,
+body[data-game-active='true'] .svg-anim-sway,
+body[data-game-active='true'] .svg-anim-hex,
+body[data-game-active='true'] .svg-anim-pinball,
+body[data-game-active='true'] .svg-anim-spin,
+body[data-game-active='true'] .svg-anim-flip,
+body[data-game-active='true'] .svg-anim-coin {
+  animation-play-state: paused;
+}
+
+/* Accessibility: honor prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .svg-anim-steam,
+  .svg-anim-draw,
+  .svg-anim-float,
+  .svg-anim-sway,
+  .svg-anim-hex,
+  .svg-anim-pinball,
+  .svg-anim-spin,
+  .svg-anim-flip,
+  .svg-anim-coin {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
+}

@@ -1,0 +1,104 @@
+import { useEffect, useState } from 'react';
+import type { Difficulty, GameId } from './data/games';
+import { TopBar } from './components/TopBar';
+import { HubView } from './components/HubView';
+import { GachaView } from './components/GachaView';
+import { GameLobby } from './components/GameLobby';
+import { TopUpModal } from './components/TopUpModal';
+import { OnboardingModal } from './components/OnboardingModal';
+import { GuideOverlay } from './components/GuideOverlay';
+import { BilliardGame } from './games/cafe-billiard/BilliardGame';
+import { HexaGame } from './games/hexa-territory/HexaGame';
+import { PinballGame } from './games/bounce-pinball/PinballGame';
+import { PreviewMiniGame } from './games/preview-mini/PreviewMiniGame';
+
+type Screen =
+  | { view: 'hub' }
+  | { view: 'gacha' }
+  | { view: 'lobby'; gameId: GameId }
+  | { view: 'play'; gameId: GameId; mode: '1P' | '2P'; difficulty: Difficulty };
+
+export function App() {
+  const [screen, setScreen] = useState<Screen>({ view: 'hub' });
+  const [topUpOpen, setTopUpOpen] = useState(false);
+
+  // Pause ambient CSS/SVG animations while an active Canvas game is running
+  useEffect(() => {
+    document.body.setAttribute('data-game-active', screen.view === 'play' ? 'true' : 'false');
+    return () => document.body.setAttribute('data-game-active', 'false');
+  }, [screen.view]);
+
+  return (
+    <div className="app-shell">
+      <TopBar
+        onGoHome={() => setScreen({ view: 'hub' })}
+        onOpenTopUp={() => setTopUpOpen(true)}
+      />
+
+      {screen.view === 'hub' && (
+        <HubView
+          onSelectGame={(gameId) => setScreen({ view: 'lobby', gameId })}
+          onOpenGacha={() => setScreen({ view: 'gacha' })}
+        />
+      )}
+
+      {screen.view === 'gacha' && (
+        <GachaView
+          onBack={() => setScreen({ view: 'hub' })}
+          onOpenTopUp={() => setTopUpOpen(true)}
+          onOpenGameLobby={(gameId) => setScreen({ view: 'lobby', gameId })}
+        />
+      )}
+
+      {screen.view === 'lobby' && (
+        <GameLobby
+          gameId={screen.gameId}
+          onBack={() => setScreen({ view: 'hub' })}
+          onOpenTopUp={() => setTopUpOpen(true)}
+          onStartGame={(mode, difficulty) =>
+            setScreen({ view: 'play', gameId: screen.gameId, mode, difficulty })
+          }
+        />
+      )}
+
+      {screen.view === 'play' && screen.gameId === 'cafe-billiard' && (
+        <BilliardGame
+          mode={screen.mode}
+          difficulty={screen.difficulty}
+          onExit={() => setScreen({ view: 'lobby', gameId: 'cafe-billiard' })}
+        />
+      )}
+
+      {screen.view === 'play' && screen.gameId === 'hexa-territory' && (
+        <HexaGame
+          mode={screen.mode}
+          difficulty={screen.difficulty}
+          onExit={() => setScreen({ view: 'lobby', gameId: 'hexa-territory' })}
+        />
+      )}
+
+      {screen.view === 'play' && screen.gameId === 'bounce-pinball' && (
+        <PinballGame
+          difficulty={screen.difficulty}
+          onExit={() => setScreen({ view: 'lobby', gameId: 'bounce-pinball' })}
+        />
+      )}
+
+      {screen.view === 'play' &&
+        screen.gameId !== 'cafe-billiard' &&
+        screen.gameId !== 'hexa-territory' &&
+        screen.gameId !== 'bounce-pinball' && (
+          <PreviewMiniGame
+            gameId={screen.gameId}
+            mode={screen.mode}
+            difficulty={screen.difficulty}
+            onExit={() => setScreen({ view: 'lobby', gameId: screen.gameId })}
+          />
+        )}
+
+      <TopUpModal open={topUpOpen} onClose={() => setTopUpOpen(false)} />
+      <OnboardingModal />
+      <GuideOverlay />
+    </div>
+  );
+}
