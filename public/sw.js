@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wild-west-assets-v4';
+const CACHE_NAME = 'wild-west-assets-v5';
 const ASSET_EXT = /\.(?:jpe?g|png|webp|gif|svg|mp3|wav|ogg)$/i;
 
 self.addEventListener('install', () => {

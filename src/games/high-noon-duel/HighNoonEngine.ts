@@ -66,6 +66,12 @@ interface Fighter {
   recoil: number;
   muzzleFlash: number;
   walkPhase: number;
+  stepDustAccum: number;
+  moveBlend: number;
+  leanBlend: number;
+  airBlend: number;
+  drawBlend: number; // 0 holstered -> 1 drawn
+  reloadBlend: number;
   coatSway: number;
   hurtFlash: number;
   hatOff: boolean;
@@ -105,6 +111,16 @@ interface FlyingHat {
   owner: 1 | 2;
 }
 
+interface ShellCasing {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rot: number;
+  vrot: number;
+  life: number;
+}
+
 export class HighNoonEngine {
   private ctx: CanvasRenderingContext2D;
   private loop: ReturnType<typeof createFixedLoop>;
@@ -118,14 +134,17 @@ export class HighNoonEngine {
   private muzzleImg: HTMLImageElement;
   private sprites = {
     hero: loadArt('/assets/ingame/high-noon-duel/hero.png'),
+    heroHolsteredUpper: loadArt('/assets/ingame/high-noon-duel/hero-holstered-upper.png'),
     heroUpper: loadArt('/assets/ingame/high-noon-duel/hero-upper.png'),
     heroLegBack: loadArt('/assets/ingame/high-noon-duel/hero-leg-back.png'),
     heroLegFront: loadArt('/assets/ingame/high-noon-duel/hero-leg-front.png'),
     rival: loadArt('/assets/ingame/high-noon-duel/rival.png'),
+    rivalHolsteredUpper: loadArt('/assets/ingame/high-noon-duel/rival-holstered-upper.png'),
     rivalUpper: loadArt('/assets/ingame/high-noon-duel/rival-upper.png'),
     rivalLegBack: loadArt('/assets/ingame/high-noon-duel/rival-leg-back.png'),
     rivalLegFront: loadArt('/assets/ingame/high-noon-duel/rival-leg-front.png'),
     gunArm: loadArt('/assets/ingame/high-noon-duel/gun-arm.png'),
+    gunArmRival: loadArt('/assets/ingame/high-noon-duel/gun-arm-rival.png'),
     hatHero: loadArt('/assets/ingame/high-noon-duel/hat-hero.png'),
     hatRival: loadArt('/assets/ingame/high-noon-duel/hat-rival.png'),
     barrel: loadArt('/assets/ingame/high-noon-duel/cover-barrel.png'),
@@ -149,6 +168,7 @@ export class HighNoonEngine {
   private covers: CoverState[] = [];
   private bullets: Bullet[] = [];
   private flyingHats: FlyingHat[] = [];
+  private shells: ShellCasing[] = [];
 
   private phase: DuelPhase = 'staredown';
   private round = 1;
@@ -256,6 +276,12 @@ export class HighNoonEngine {
       recoil: 0,
       muzzleFlash: 0,
       walkPhase: 0,
+      stepDustAccum: 0,
+      moveBlend: 0,
+      leanBlend: 0,
+      airBlend: 0,
+      drawBlend: 0,
+      reloadBlend: 0,
       coatSway: 0,
       hurtFlash: 0,
       hatOff: false,
@@ -280,6 +306,7 @@ export class HighNoonEngine {
     this.particles.clear();
     this.bullets = [];
     this.flyingHats = [];
+    this.shells = [];
     this.p1 = this.createFighter(1);
     this.p2 = this.createFighter(2);
     this.covers = this.arena.covers.map((c) => ({ ...c, hp: c.maxHp, shake: 0 }));
@@ -374,6 +401,18 @@ export class HighNoonEngine {
   private tryReload(f: Fighter): void {
     if (this.phase !== 'fight' && this.phase !== 'draw') return;
     if (f.reloading || f.ammo >= MAX_AMMO) return;
+    const spent = MAX_AMMO - f.ammo;
+    for (let i = 0; i < spent; i++) {
+      this.shells.push({
+        x: f.x + f.facing * 12,
+        y: f.y - (82 - f.crouchBlend * 24),
+        vx: -f.facing * (35 + Math.random() * 55) + (Math.random() - 0.5) * 25,
+        vy: -(110 + Math.random() * 75),
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 18,
+        life: 2.2,
+      });
+    }
     f.reloading = true;
     f.reloadTimer = RELOAD_TIME;
     if (f.id === 1) sfx.reload();
@@ -426,10 +465,10 @@ export class HighNoonEngine {
     sfx.gunshot();
     this.addTrauma(0.32);
 
-    const shoulderY = f.y - (94 - f.crouchBlend * 30);
-    const shoulderX = f.x + f.facing * (12 + f.crouchBlend * 8);
-    const muzzleX = shoulderX + Math.cos(f.aimAngle) * 52;
-    const muzzleY = shoulderY + Math.sin(f.aimAngle) * 52;
+    const shoulderY = f.y - (99 - f.crouchBlend * 29);
+    const shoulderX = f.x - f.facing * 8 + f.facing * f.crouchBlend * 5;
+    const muzzleX = shoulderX + Math.cos(f.aimAngle) * 62;
+    const muzzleY = shoulderY + Math.sin(f.aimAngle) * 62;
     const speed = 940;
 
     this.bullets.push({
@@ -491,7 +530,13 @@ export class HighNoonEngine {
     f.squashX += (1 - f.squashX) * sqBlend;
     f.squashY += (1 - f.squashY) * sqBlend;
     const targetCrouch = f.crouching ? 1 : 0;
-    f.crouchBlend += (targetCrouch - f.crouchBlend) * (1 - Math.exp(-dt / 0.07));
+    f.crouchBlend += (targetCrouch - f.crouchBlend) * (1 - Math.exp(-dt / 0.065));
+    const targetReload = f.reloading ? 1 : 0;
+    f.reloadBlend += (targetReload - f.reloadBlend) * (1 - Math.exp(-dt / 0.06));
+    const targetAir = f.y < GROUND_Y - 2 ? 1 : 0;
+    f.airBlend += (targetAir - f.airBlend) * (1 - Math.exp(-dt / 0.055));
+    const targetDraw = this.phase === 'staredown' ? 0 : 1;
+    f.drawBlend += (targetDraw - f.drawBlend) * (1 - Math.exp(-dt / 0.045));
 
     // Passive Dead-Eye charge during combat
     if (this.phase === 'fight' && f.deadEyeTimer <= 0) {
@@ -519,7 +564,9 @@ export class HighNoonEngine {
     if (this.phase === 'staredown') {
       f.vx = 0;
       f.crouching = false;
-      f.aimAngle = f.facing === 1 ? 0.55 : Math.PI - 0.55; // hand hovering near holster
+      f.moveBlend += (0 - f.moveBlend) * (1 - Math.exp(-dt / 0.08));
+      f.leanBlend += (0 - f.leanBlend) * (1 - Math.exp(-dt / 0.08));
+      f.aimAngle = f.facing === 1 ? 0 : Math.PI;
       f.coatSway += dt * 2.4;
       return;
     }
@@ -561,21 +608,36 @@ export class HighNoonEngine {
       }
     }
 
-    // Planted-foot stride phase tied to horizontal displacement
-    if (Math.abs(f.vx) > 10 && f.y >= GROUND_Y - 1 && !f.rolling) {
-      f.walkPhase += Math.abs(f.vx) * dt * 0.085;
+    // Smooth damped locomotion blend (prevents 1-frame leg/lean snapping on start/stop)
+    const isGroundMoving = Math.abs(f.vx) > 10 && f.y >= GROUND_Y - 1 && !f.rolling;
+    f.moveBlend += ((isGroundMoving ? 1 : 0) - f.moveBlend) * (1 - Math.exp(-dt / 0.065));
+    const targetLean = (!f.rolling ? f.vx * 0.00038 : 0) + (f.hurtFlash > 0 ? -f.facing * f.hurtFlash * 0.14 : 0);
+    f.leanBlend += (targetLean - f.leanBlend) * (1 - Math.exp(-dt / 0.075));
+
+    if (isGroundMoving) {
+      const dirSign = f.vx * f.facing >= 0 ? 1 : -1;
+      const stepDelta = Math.abs(f.vx) * dt * 0.078;
+      f.walkPhase += stepDelta * dirSign;
+      f.stepDustAccum += stepDelta;
+      if (f.stepDustAccum >= Math.PI) {
+        f.stepDustAccum = 0;
+        this.particles.burst(f.x - Math.sign(f.vx) * 8, GROUND_Y, 'rgba(215, 183, 142, 0.65)', 3, 40, 120);
+      }
+    }
+    if (f.rolling && Math.random() < 0.45) {
+      this.particles.burst(f.x, GROUND_Y, 'rgba(215, 183, 142, 0.7)', 2, 55, 130);
     }
     f.coatSway += dt * (2.5 + Math.abs(f.vx) * 0.02);
 
-    // Aiming angle
+    // Aiming angle from foreground near shoulder
     if (f.id === 1) {
-      const shoulderY = f.y - (94 - f.crouchBlend * 30);
-      const shoulderX = f.x + f.facing * (12 + f.crouchBlend * 8);
+      const shoulderY = f.y - (99 - f.crouchBlend * 29);
+      const shoulderX = f.x - f.facing * 8 + f.facing * f.crouchBlend * 5;
       f.aimAngle = Math.atan2(this.mouseY - shoulderY, this.mouseX - shoulderX);
     } else if (this.mode === '2P') {
       const targetY = opponent.y - (84 - opponent.crouchBlend * 28);
-      const shoulderY = f.y - (94 - f.crouchBlend * 30);
-      const shoulderX = f.x + f.facing * (12 + f.crouchBlend * 8);
+      const shoulderY = f.y - (99 - f.crouchBlend * 29);
+      const shoulderX = f.x - f.facing * 8 + f.facing * f.crouchBlend * 5;
       f.aimAngle = Math.atan2(targetY - shoulderY, opponent.x - shoulderX);
     }
   }
@@ -829,6 +891,25 @@ export class HighNoonEngine {
       }
     }
 
+    for (let i = this.shells.length - 1; i >= 0; i--) {
+      const s = this.shells[i];
+      s.life -= dt;
+      if (s.life <= 0) {
+        this.shells.splice(i, 1);
+        continue;
+      }
+      s.vy += GRAVITY * 0.72 * dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.rot += s.vrot * dt;
+      if (s.y > GROUND_Y - 2) {
+        s.y = GROUND_Y - 2;
+        s.vy *= -0.38;
+        s.vx *= 0.65;
+        s.vrot *= 0.5;
+      }
+    }
+
     if (this.phase === 'gameover') return;
 
     if (this.phase === 'roundEnd') {
@@ -1064,16 +1145,19 @@ export class HighNoonEngine {
     ctx.save();
     ctx.translate(f.x, f.y);
 
-    // Dodge-roll 360° curled tuck
+    // Dodge-roll 360° curled tuck with smooth entry/exit envelope
     if (f.rolling) {
       const t = 1 - Math.max(0, f.rollTimer) / ROLL_DURATION;
-      ctx.translate(0, -38);
+      const tuck = Math.sin(t * Math.PI); // 0 -> 1 -> 0 smooth entry & recovery!
+      ctx.translate(0, -18 - tuck * 20);
       ctx.rotate(t * Math.PI * 2 * f.rollDir);
       if (ready(bodySprite)) {
-        ctx.scale(0.74, 0.64);
-        const rh = 116;
+        const sx = 1 - tuck * 0.26;
+        const sy = 1 - tuck * 0.38;
+        ctx.scale(sx, sy);
+        const rh = 122;
         const rw = (rh * bodySprite.naturalWidth) / bodySprite.naturalHeight;
-        ctx.drawImage(bodySprite, -rw / 2, -rh / 2, rw, rh);
+        ctx.drawImage(bodySprite, -rw / 2, -rh * 0.55, rw, rh);
       } else {
         const grad = ctx.createRadialGradient(-4, -4, 3, 0, 0, 26);
         grad.addColorStop(0, f.palette.vest);
@@ -1082,29 +1166,29 @@ export class HighNoonEngine {
         ctx.beginPath();
         ctx.ellipse(0, 0, 26, 20, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#1E120B';
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-        ctx.fillStyle = f.palette.bandana;
-        ctx.fillRect(-13, -5, 26, 8);
       }
       ctx.restore();
       return;
     }
 
     const crouchY = f.crouching ? 28 : 0;
-    const moving = Math.abs(f.vx) > 10 && f.y >= GROUND_Y - 1;
-    const stride = Math.sin(f.walkPhase) * (moving ? 15 : 0);
-    const kneeLiftA = Math.max(0, Math.cos(f.walkPhase)) * (moving ? 8 : 0);
-    const kneeLiftB = Math.max(0, -Math.cos(f.walkPhase)) * (moving ? 8 : 0);
-    const bob = Math.abs(Math.cos(f.walkPhase)) * (moving ? -5 : 0);
-    const lean = (moving ? f.vx * 0.00034 : 0) + (f.hurtFlash > 0 ? -f.facing * f.hurtFlash * 0.14 : 0);
-    const breatheY = 1 + Math.sin(f.coatSway) * 0.015;
+    const mb = f.moveBlend;
+    const stride = Math.sin(f.walkPhase) * 15 * mb;
+    const kneeLiftA = Math.max(0, Math.cos(f.walkPhase)) * 8 * mb;
+    const kneeLiftB = Math.max(0, -Math.cos(f.walkPhase)) * 8 * mb;
+    const bob = Math.abs(Math.cos(f.walkPhase)) * -4.5 * mb;
+    const lean = f.leanBlend;
+    const breatheY = 1 + Math.sin(f.coatSway) * 0.013;
 
-    // Painted 3-part articulated cutout puppet (upper torso + swinging back/front legs + 360° gun-arm + detachable hat)
-    const upperSprite = f.id === 1 ? this.sprites.heroUpper : this.sprites.rivalUpper;
+    // Painted 3-part articulated cutout puppet:
+    // - Holstered during STEADY... (right hand hovering tensely over right-hip holster!)
+    // - On DRAW!, right (foreground) arm whips revolver out of holster and tracks 360°!
+    const holsteredUpper = f.id === 1 ? this.sprites.heroHolsteredUpper : this.sprites.rivalHolsteredUpper;
+    const combatUpper = f.id === 1 ? this.sprites.heroUpper : this.sprites.rivalUpper;
     const legBackSprite = f.id === 1 ? this.sprites.heroLegBack : this.sprites.rivalLegBack;
     const legFrontSprite = f.id === 1 ? this.sprites.heroLegFront : this.sprites.rivalLegFront;
+    const isHolstered = f.drawBlend < 0.12 && this.phase === 'staredown';
+    const upperSprite = isHolstered && ready(holsteredUpper) ? holsteredUpper : combatUpper;
     const hasCutout = ready(upperSprite) && ready(legBackSprite) && ready(legFrontSprite);
 
     if (hasCutout || ready(bodySprite)) {
@@ -1112,11 +1196,11 @@ export class HighNoonEngine {
       const targetH = 128; // Always full-size! Crouch bends knees & hunches torso instead of shrinking
       const targetW = (targetH * refSprite.naturalWidth) / refSprite.naturalHeight;
       const cb = f.crouchBlend;
-      const airTuck = f.y < GROUND_Y - 2 ? 0.16 : 0;
+      const airTuck = f.airBlend * 0.15;
       const spriteNaturalFacing = f.id === 1 ? 1 : -1;
       const flipX = f.facing !== spriteNaturalFacing ? -1 : 1;
-      const dropY = cb * 31;
-      const hunchRad = f.facing * (cb * 0.21 + (moving ? 0.06 : 0));
+      const dropY = cb * 29;
+      const hunchRad = f.facing * (cb * 0.19 + mb * 0.045);
 
       ctx.save();
       ctx.scale(f.squashX, f.squashY);
@@ -1125,16 +1209,16 @@ export class HighNoonEngine {
       }
 
       if (hasCutout) {
-        const strideRad = moving ? Math.sin(f.walkPhase) * 0.28 : 0;
-        const legScaleY = 1 - cb * 0.36 - airTuck;
-        const legScaleX = 1 + cb * 0.15;
-        const hipPivotY = -targetH * 0.52 * legScaleY;
+        const strideRad = Math.sin(f.walkPhase) * 0.27 * mb;
+        const legScaleY = 1 - cb * 0.35 - airTuck;
+        const legScaleX = 1 + cb * 0.14;
+        const hipPivotY = -targetH * 0.51 * legScaleY;
 
-        // 1. Back leg (with duster coat tail) swinging from hip
+        // 1. Back leg (with duster coat tail) swinging smoothly from hip
         ctx.save();
         ctx.translate(-f.facing * cb * 4, 0);
         ctx.translate(0, hipPivotY);
-        ctx.rotate(-strideRad - f.facing * (cb * 0.12 + airTuck * 0.5));
+        ctx.rotate(-strideRad - f.facing * (cb * 0.11 + airTuck * 0.45));
         ctx.translate(0, -hipPivotY);
         ctx.scale(flipX * legScaleX, legScaleY);
         ctx.drawImage(legBackSprite, -targetW / 2, -targetH, targetW, targetH);
@@ -1142,73 +1226,94 @@ export class HighNoonEngine {
 
         // 2. Front leg swinging oppositely from hip
         ctx.save();
-        ctx.translate(f.facing * cb * 4, 0);
+        ctx.translate(f.facing * cb * 5, 0);
         ctx.translate(0, hipPivotY);
-        ctx.rotate(strideRad + f.facing * (cb * 0.09 + airTuck * 0.4));
+        ctx.rotate(strideRad + f.facing * (cb * 0.08 + airTuck * 0.38));
         ctx.translate(0, -hipPivotY);
         ctx.scale(flipX * legScaleX, legScaleY);
         ctx.drawImage(legFrontSprite, -targetW / 2, -targetH, targetW, targetH);
         ctx.restore();
       }
 
-      // 3. Articulated far gun-arm BEHIND hunched upper torso
-      const shoulderX = f.facing * (targetW * 0.16 + cb * 9);
-      const shoulderY = -targetH * 0.75 + dropY + bob;
+      // 3. Upper Torso + Head + Snug Stetson Hat + Foreground Right Gun-Arm (all sharing exact waist hierarchy!)
+      const waistLocalY = -targetH * 0.48;
+      const bodyRot = hunchRad + lean;
       ctx.save();
-      ctx.translate(shoulderX, shoulderY);
-      const kick = f.recoil * 0.28 * (f.facing === 1 ? -1 : 1);
-      ctx.rotate(f.aimAngle + kick);
-      if (Math.cos(f.aimAngle) < 0) ctx.scale(1, -1);
-      if (ready(this.sprites.gunArm)) {
-        const armH = 17;
-        const armW = (armH * this.sprites.gunArm.naturalWidth) / this.sprites.gunArm.naturalHeight;
-        if (f.id === 2) {
-          ctx.filter = 'brightness(0.6) saturate(0.45)';
-        }
-        ctx.drawImage(this.sprites.gunArm, -8, -armH * 0.5, armW, armH);
-        ctx.filter = f.hurtFlash > 0.25 ? 'brightness(1.55) saturate(0.45)' : 'none';
-        if (f.muzzleFlash > 0) {
-          if (ready(this.muzzleImg)) {
-            ctx.drawImage(this.muzzleImg, armW - 14, -armH * 1.45, 40, 40);
-          } else {
-            ctx.fillStyle = 'rgba(255, 224, 130, 0.92)';
-            ctx.beginPath();
-            ctx.arc(armW - 4, -armH * 0.25, 11, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-      ctx.restore();
-
-      // 4. Full-size upper torso + head (hunches forward & drops smoothly on crouch, breathes on idle)
-      const waistY = -targetH * 0.46 + dropY + bob;
-      ctx.save();
-      ctx.translate(f.facing * cb * 5, waistY);
-      ctx.rotate(hunchRad + lean);
+      ctx.translate(f.facing * cb * 5, dropY + bob + waistLocalY);
+      ctx.rotate(bodyRot);
       ctx.scale(1, breatheY);
-      ctx.translate(0, -waistY + dropY + bob);
+      ctx.translate(0, -waistLocalY);
 
+      // Torso (with natural far left arm relaxed, right arm hovering when holstered)
       ctx.save();
       if (flipX === -1) ctx.scale(-1, 1);
       ctx.drawImage(hasCutout ? upperSprite : bodySprite, -targetW / 2, -targetH, targetW, targetH);
       ctx.restore();
 
-      // 5. Detachable cowboy hat parented directly to the hunched head!
+      // Snug proportional Stetson Hat locked to head (detaches spinning on Headshot!)
       if (!f.hatOff) {
         const hatSprite = f.id === 1 ? this.sprites.hatHero : this.sprites.hatRival;
         if (ready(hatSprite)) {
-          const hatH = 21;
+          const hatH = 18.5;
           const hatW = (hatH * hatSprite.naturalWidth) / hatSprite.naturalHeight;
-          const headOffsetX = f.facing * targetW * (f.id === 1 ? 0.19 : 0.21);
+          const headOffsetX = f.facing * targetW * 0.17;
           ctx.save();
-          ctx.translate(headOffsetX, -targetH * 0.96);
+          ctx.translate(headOffsetX, -targetH * 0.945);
           if (f.facing === -1) ctx.scale(-1, 1);
-          ctx.drawImage(hatSprite, -hatW / 2, -hatH * 0.56, hatW, hatH);
+          ctx.drawImage(hatSprite, -hatW / 2, -hatH * 0.55, hatW, hatH);
           ctx.restore();
         }
       }
-      ctx.restore();
 
+      // 4. Foreground NEAR (RIGHT) Gun-Arm: whips out from hip holster on DRAW!, dips & ticks on Reload!
+      if (!isHolstered) {
+        const armSprite =
+          f.id === 2 && ready(this.sprites.gunArmRival) ? this.sprites.gunArmRival : this.sprites.gunArm;
+        if (ready(armSprite)) {
+          const shX = -f.facing * targetW * 0.12;
+          const shY = -targetH * 0.775;
+          const holsterAngle = f.facing === 1 ? 1.18 : Math.PI - 1.18;
+          const reloadTilt =
+            f.facing === 1
+              ? 0.65 + Math.sin(f.reloadTimer * 26) * 0.1
+              : Math.PI - 0.65 - Math.sin(f.reloadTimer * 26) * 0.1;
+
+          // Blend smoothly from holster whip-draw & reload pose to live aimAngle
+          let worldArmAngle = f.aimAngle;
+          if (f.drawBlend < 0.99) {
+            worldArmAngle = holsterAngle + (worldArmAngle - holsterAngle) * f.drawBlend;
+          }
+          if (f.reloadBlend > 0.01) {
+            worldArmAngle = worldArmAngle + (reloadTilt - worldArmAngle) * f.reloadBlend;
+          }
+
+          const kick = f.recoil * 0.28 * (f.facing === 1 ? -1 : 1);
+          const localArmAngle = worldArmAngle - bodyRot + kick;
+
+          ctx.save();
+          ctx.translate(shX, shY);
+          ctx.rotate(localArmAngle);
+          if (Math.cos(worldArmAngle) < 0) ctx.scale(1, -1);
+
+          const armH = 21;
+          const armW = (armH * armSprite.naturalWidth) / armSprite.naturalHeight;
+          ctx.drawImage(armSprite, -10, -armH * 0.54, armW, armH);
+
+          if (f.muzzleFlash > 0) {
+            if (ready(this.muzzleImg)) {
+              ctx.drawImage(this.muzzleImg, armW - 14, -armH * 1.4, 42, 42);
+            } else {
+              ctx.fillStyle = 'rgba(255, 224, 130, 0.92)';
+              ctx.beginPath();
+              ctx.arc(armW - 4, -armH * 0.26, 12, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
       ctx.restore();
     } else {
       // High-detail hand-inked shaded articulated cowboy rig
@@ -1565,6 +1670,20 @@ export class HighNoonEngine {
         ctx.fill();
         ctx.fillRect(-9, -10, 18, 10);
       }
+      ctx.restore();
+    }
+
+    // 6.5 Ejected spinning brass shell casings
+    for (const s of this.shells) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, s.life * 1.4);
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.fillStyle = '#EAB344';
+      ctx.fillRect(-3, -1.3, 6, 2.6);
+      ctx.strokeStyle = '#5A3A12';
+      ctx.lineWidth = 0.7;
+      ctx.strokeRect(-3, -1.3, 6, 2.6);
       ctx.restore();
     }
 
