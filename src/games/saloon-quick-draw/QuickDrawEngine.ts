@@ -1,6 +1,7 @@
 import type { Difficulty } from '../../data/games';
 import type { SkinDefinition } from '../../data/skins';
 import { createFixedLoop, setupHiDPICanvas } from '../../engine/gameLoop';
+import { isImageReady as ready, loadCachedImage } from '../../engine/imageCache';
 import { ParticlePool } from '../../engine/particles';
 import { sfx } from '../../audio/sfx';
 import type { CrowdEvent } from '../../components/SaloonCrowdStage';
@@ -45,12 +46,7 @@ const SLOTS = [
 ];
 
 // Painted art is optional: until a file exists, the flat shapes below are drawn instead.
-function loadArt(file: string): HTMLImageElement {
-  const img = new Image();
-  img.src = `/assets/ingame/quick-draw/${file}`;
-  return img;
-}
-const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
+const loadArt = (file: string) => loadCachedImage(`/assets/ingame/quick-draw/${file}`);
 
 // Drawn height of each sprite in canvas px; bottom edge sits SPRITE_BASE below the slot centre.
 const SPRITE_H: Record<TargetKind, number> = { bandit: 78, bottle: 68, sheriff: 66 };

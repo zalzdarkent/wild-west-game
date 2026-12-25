@@ -1,6 +1,7 @@
 import type { Difficulty } from '../../data/games';
 import type { SkinDefinition } from '../../data/skins';
 import { createFixedLoop, setupHiDPICanvas } from '../../engine/gameLoop';
+import { isImageReady as ready, loadCachedImage } from '../../engine/imageCache';
 import { ParticlePool } from '../../engine/particles';
 import { sfx } from '../../audio/sfx';
 import type { CrowdEvent } from '../../components/SaloonCrowdStage';
@@ -43,12 +44,7 @@ export interface ArcheryHudState {
   crowdEvent?: CrowdEvent | null;
 }
 
-function loadArt(file: string): HTMLImageElement {
-  const img = new Image();
-  img.src = `/assets/ingame/prairie-archery/${file}`;
-  return img;
-}
-const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
+const loadArt = (file: string) => loadCachedImage(`/assets/ingame/prairie-archery/${file}`);
 
 export class ArcheryEngine {
   private ctx: CanvasRenderingContext2D;
@@ -627,10 +623,15 @@ export class ArcheryEngine {
       }
     }
 
-    // Bullseye golden screen flash
+    // Bullseye soft radial golden glow (no rectangular canvas edge)
     if (this.bullseyeFlash > 0) {
-      ctx.fillStyle = `rgba(245, 211, 126, ${this.bullseyeFlash * 0.28})`;
-      ctx.fillRect(0, 0, ARCHERY_WIDTH, ARCHERY_HEIGHT);
+      const glow = ctx.createRadialGradient(this.targetX, this.targetY, 4, this.targetX, this.targetY, 120);
+      glow.addColorStop(0, `rgba(245, 211, 126, ${this.bullseyeFlash * 0.55})`);
+      glow.addColorStop(1, 'rgba(245, 211, 126, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(this.targetX, this.targetY, 120, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     this.particles.render(ctx);

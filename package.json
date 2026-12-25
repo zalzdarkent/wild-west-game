@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "game-anything": "file:.ga-tmp/install/f503935114e5d662810b794dce36033f35dc2904d80b7ddc131524c8b323c3ef.tgz",
     "gsap": "^3.13.0",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",

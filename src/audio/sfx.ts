@@ -363,6 +363,25 @@ export const sfx = {
     tone(210, 0.22, 'sawtooth', 0.11, 0, 90);
     tone(150, 0.24, 'triangle', 0.1, 0.08, 70);
   },
+  duelTick() {
+    click(0, 1400, 0.28);
+  },
+  duelBell() {
+    // High-noon church bell toll
+    tone(587.33, 0.9, 'sine', 0.18, 0);
+    tone(880, 0.75, 'sine', 0.12, 0.01);
+    tone(1174.66, 0.5, 'triangle', 0.08, 0.02);
+    noise(0.04, 'bandpass', 2600, 0.35);
+  },
+  duelDodge() {
+    noise(0.18, 'bandpass', 720, 0.42, 0, 320);
+    tone(160, 0.12, 'triangle', 0.09, 0, 95);
+  },
+  duelDeadEye() {
+    tone(130, 0.45, 'sine', 0.22, 0, 52);
+    tone(260, 0.38, 'triangle', 0.09, 0.03, 110);
+    noise(0.28, 'lowpass', 600, 0.28, 0, 180);
+  },
   victory() {
     tone(523.25, 0.12, 'triangle', 0.12, 0);
     tone(659.25, 0.12, 'triangle', 0.12, 0.1);

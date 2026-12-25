@@ -1,6 +1,7 @@
 import type { Difficulty } from '../../data/games';
 import type { SkinDefinition } from '../../data/skins';
 import { createFixedLoop, setupHiDPICanvas } from '../../engine/gameLoop';
+import { isImageReady as ready, loadCachedImage } from '../../engine/imageCache';
 import { ParticlePool } from '../../engine/particles';
 import { sfx } from '../../audio/sfx';
 import type { CrowdEvent } from '../../components/SaloonCrowdStage';
@@ -47,12 +48,7 @@ export interface DartHudState {
 
 // Painted art is optional: until files exist in public/assets/ingame/saloon-dart-throw/,
 // the procedural saloon wall, brass-riveted frame, hand, and feathered darts are drawn.
-function loadArt(file: string): HTMLImageElement {
-  const img = new Image();
-  img.src = `/assets/ingame/saloon-dart-throw/${file}`;
-  return img;
-}
-const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
+const loadArt = (file: string) => loadCachedImage(`/assets/ingame/saloon-dart-throw/${file}`);
 
 export class DartEngine {
   private ctx: CanvasRenderingContext2D;

@@ -7,8 +7,10 @@ import './styles/animations.css';
 import './styles/layout.css';
 import { AppStoreProvider } from './store/AppStore';
 import { App } from './App';
+import { registerAssetCacheWorker } from './engine/imageCache';
 
 gsap.registerPlugin(useGSAP);
+registerAssetCacheWorker();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

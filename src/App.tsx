@@ -17,6 +17,7 @@ import { PinballGame } from './games/bounce-pinball/PinballGame';
 import { QuickDrawGame } from './games/saloon-quick-draw/QuickDrawGame';
 import { DartGame } from './games/saloon-dart-throw/DartGame';
 import { ArcheryGame } from './games/prairie-archery/ArcheryGame';
+import { HighNoonGame } from './games/high-noon-duel/HighNoonGame';
 
 type Screen =
   | { view: 'hub' }
@@ -113,6 +114,14 @@ export function App() {
         <ArcheryGame
           difficulty={screen.difficulty}
           onExit={() => setScreen({ view: 'lobby', gameId: 'prairie-archery' })}
+        />
+      )}
+
+      {screen.view === 'play' && screen.gameId === 'high-noon-duel' && (
+        <HighNoonGame
+          mode={screen.mode}
+          difficulty={screen.difficulty}
+          onExit={() => setScreen({ view: 'lobby', gameId: 'high-noon-duel' })}
         />
       )}
 

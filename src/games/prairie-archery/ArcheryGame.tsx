@@ -184,7 +184,7 @@ export function ArcheryGame({ difficulty, onExit }: ArcheryGameProps) {
         />
 
         {hud.status === 'gameover' && (
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(20, 14, 10, 0.82)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '1.5rem', textAlign: 'center', color: '#FFFBF2', zIndex: 20 }}>
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(20, 14, 10, 0.82)', backdropFilter: 'blur(4px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '1.5rem', textAlign: 'center', color: '#FFFBF2', zIndex: 30 }}>
             <h2 style={{ fontSize: '1.9rem', marginBottom: '0.35rem' }}>
               {state.lang === 'id' ? 'Panahan Selesai!' : 'Archery Complete!'}
             </h2>

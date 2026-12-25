@@ -275,9 +275,10 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
         {hud.status === 'gameover' && (
           <div
             style={{
-              position: 'absolute',
+              position: 'fixed',
               inset: 0,
               background: 'rgba(20, 14, 10, 0.82)',
+              backdropFilter: 'blur(4px)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -285,7 +286,7 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
               padding: '1.5rem',
               textAlign: 'center',
               color: '#FFFBF2',
-              zIndex: 20,
+              zIndex: 30,
             }}
           >
             <h2 style={{ fontSize: '1.85rem', marginBottom: '0.35rem' }}>

@@ -35,3 +35,14 @@ Thumbs.db
 # Testing / Browser automation artifacts
 .playwright-cli/
 coverage/
+
+# Game-Anything workspace skills & agent config
+.agents/
+.claude/
+.codebuddy/
+.codex/
+.ga-tmp/
+.mcp.json
+AGENTS.md
+CLAUDE.md
+GEMINI.md

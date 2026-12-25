@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { isImageReady, loadCachedImage } from '../engine/imageCache';
 
 export type CrowdReactionKind = 'hit' | 'big' | 'miss';
 
@@ -11,6 +12,8 @@ export interface CrowdEvent {
 
 interface SaloonCrowdStageProps {
   bgUrl: string;
+  fallbackBgUrl?: string;
+  bgFilter?: string;
   event?: CrowdEvent | null;
   lang: 'id' | 'en';
   crowdMode?: 'saloon' | 'prairie';
@@ -182,8 +185,23 @@ function PrairieGroupFallback({ side }: { side: 'left' | 'right' }) {
   );
 }
 
-export function SaloonCrowdStage({ bgUrl, event, lang, crowdMode = 'saloon', children }: SaloonCrowdStageProps) {
+export function SaloonCrowdStage({
+  bgUrl,
+  fallbackBgUrl,
+  bgFilter,
+  event,
+  lang,
+  crowdMode = 'saloon',
+  children,
+}: SaloonCrowdStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const [activeBgUrl, setActiveBgUrl] = useState(bgUrl);
+  const [usingFallbackBg, setUsingFallbackBg] = useState(false);
+
+  useEffect(() => {
+    setActiveBgUrl(bgUrl);
+    setUsingFallbackBg(false);
+  }, [bgUrl]);
   const [loadedSprites, setLoadedSprites] = useState<Record<string, boolean>>({});
   const [prairieSprites, setPrairieSprites] = useState<{ left: boolean; right: boolean }>({
     left: false,
@@ -192,21 +210,25 @@ export function SaloonCrowdStage({ bgUrl, event, lang, crowdMode = 'saloon', chi
   const [bubble, setBubble] = useState<{ side: 'left' | 'right'; text: string; kind: CrowdReactionKind } | null>(null);
   const bubbleTimerRef = useRef<number | null>(null);
 
-  // Probe optional custom spectator sprites
+  // Probe optional custom spectator sprites via shared image cache
   useEffect(() => {
     if (crowdMode === 'prairie') {
-      const lImg = new Image();
-      lImg.onload = () => setPrairieSprites((p) => ({ ...p, left: true }));
-      lImg.src = '/assets/ingame/prairie-crowd/crowd-left.png';
-      const rImg = new Image();
-      rImg.onload = () => setPrairieSprites((p) => ({ ...p, right: true }));
-      rImg.src = '/assets/ingame/prairie-crowd/crowd-right.png';
+      const lImg = loadCachedImage('/assets/ingame/prairie-crowd/crowd-left.png');
+      if (isImageReady(lImg)) setPrairieSprites((p) => ({ ...p, left: true }));
+      else lImg.addEventListener('load', () => setPrairieSprites((p) => ({ ...p, left: true })), { once: true });
+
+      const rImg = loadCachedImage('/assets/ingame/prairie-crowd/crowd-right.png');
+      if (isImageReady(rImg)) setPrairieSprites((p) => ({ ...p, right: true }));
+      else rImg.addEventListener('load', () => setPrairieSprites((p) => ({ ...p, right: true })), { once: true });
       return;
     }
     SPECTATORS.forEach((s) => {
-      const img = new Image();
-      img.onload = () => setLoadedSprites((prev) => ({ ...prev, [s.id]: true }));
-      img.src = s.spriteUrl;
+      const img = loadCachedImage(s.spriteUrl);
+      if (isImageReady(img)) {
+        setLoadedSprites((prev) => ({ ...prev, [s.id]: true }));
+      } else {
+        img.addEventListener('load', () => setLoadedSprites((prev) => ({ ...prev, [s.id]: true })), { once: true });
+      }
     });
   }, [crowdMode]);
 
@@ -321,11 +343,17 @@ export function SaloonCrowdStage({ bgUrl, event, lang, crowdMode = 'saloon', chi
         backgroundColor: '#1B110A',
       }}
     >
-      {/* Full-bleed Saloon Interior Webpage Background */}
+      {/* Full-bleed Saloon / Frontier Webpage Background */}
       <img
-        src={bgUrl}
+        src={activeBgUrl}
         alt=""
         aria-hidden="true"
+        onError={() => {
+          if (fallbackBgUrl && activeBgUrl !== fallbackBgUrl) {
+            setActiveBgUrl(fallbackBgUrl);
+            setUsingFallbackBg(true);
+          }
+        }}
         style={{
           position: 'fixed',
           inset: 0,
@@ -333,6 +361,7 @@ export function SaloonCrowdStage({ bgUrl, event, lang, crowdMode = 'saloon', chi
           height: '100dvh',
           objectFit: 'cover',
           objectPosition: 'center',
+          filter: usingFallbackBg ? bgFilter : undefined,
           pointerEvents: 'none',
           zIndex: 0,
         }}
