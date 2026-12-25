@@ -1,9 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Search, Sparkles } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { VISIBLE_GAMES, type GameId } from '../data/games';
-import { GachaMachineArt } from '../assets/svg/CafeProps';
 import { useAppStore } from '../store/AppStore';
 import { GameCard } from './GameCard';
 import { sfx } from '../audio/sfx';
@@ -54,8 +53,8 @@ export function HubView({ onSelectGame, onOpenGacha }: HubViewProps) {
 
   return (
     <div ref={hubRef} className="container main-content">
-      {/* Asymmetric Toolbar + Capsule Gacha Banner */}
-      <section className="hub-header-grid" aria-label="Hub Controls">
+      {/* Toolbar (Capsule Gacha Machine hidden for now) */}
+      <section className="hub-header-grid" style={{ gridTemplateColumns: '1fr' }} aria-label="Hub Controls">
         <div className="coaster-surface toolbar-panel" data-tour="hub-toolbar">
           <div>
             <h1 className="font-western" style={{ fontSize: 'clamp(1.35rem, 2.8vw, 1.95rem)', lineHeight: 1.2 }}>
@@ -99,50 +98,6 @@ export function HubView({ onSelectGame, onOpenGacha }: HubViewProps) {
             </div>
           </div>
         </div>
-
-        <button
-          type="button"
-          className="gacha-banner"
-          data-tour="gacha-banner"
-          onClick={() => {
-            sfx.tap();
-            onOpenGacha();
-          }}
-        >
-          <div>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                fontSize: '0.76rem',
-                fontWeight: 700,
-                color: 'var(--accent-star)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
-                marginBottom: '0.3rem',
-              }}
-            >
-              <Sparkles size={14} />
-              {t.gachaTitle}
-            </div>
-            <h2 style={{ fontSize: '1.35rem', color: 'var(--ink-on-dark)' }}>{t.gachaBannerTitle}</h2>
-            <p
-              style={{
-                margin: '0.35rem 0 0.75rem',
-                fontSize: '0.86rem',
-                color: 'rgba(247, 241, 229, 0.82)',
-                maxWidth: '30ch',
-              }}
-            >
-              {t.gachaBannerDesc}
-            </p>
-            <span className="btn btn-gold" style={{ minHeight: 38, padding: '0.4rem 0.95rem', fontSize: '0.86rem' }}>
-              {t.gachaBannerCta}
-            </span>
-          </div>
-          <GachaMachineArt className="gacha-banner-art" />
-        </button>
       </section>
 
       {/* Ornate Frontier Ledger Divider */}

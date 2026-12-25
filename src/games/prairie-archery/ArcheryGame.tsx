@@ -75,14 +75,14 @@ export function ArcheryGame({ difficulty, onExit }: ArcheryGameProps) {
       <div
         style={{
           position: 'absolute',
-          top: 14,
-          left: 16,
-          right: 16,
+          top: 'max(10px, env(safe-area-inset-top))',
+          left: 10,
+          right: 10,
           zIndex: 10,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          gap: '0.5rem',
+          gap: '0.35rem',
           flexWrap: 'wrap',
           pointerEvents: 'none',
         }}
@@ -154,16 +154,13 @@ export function ArcheryGame({ difficulty, onExit }: ArcheryGameProps) {
         </button>
       </div>
 
-      {/* Unified Cover-Locked Transparent Stage (aligns 1:1 with prairie bg) */}
+      {/* Responsive Contain-Fit Stage (never clipped on mobile/tablet, full-bleed on 16:9 desktop) */}
       <div
         data-tour="archery-canvas"
         style={{
-          position: 'fixed',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: `max(100vw, calc(100dvh * ${ARCHERY_WIDTH / ARCHERY_HEIGHT}))`,
+          width: `min(calc(100vw - 12px), calc((100dvh - 128px) * ${ARCHERY_WIDTH / ARCHERY_HEIGHT}))`,
           aspectRatio: `${ARCHERY_WIDTH} / ${ARCHERY_HEIGHT}`,
+          position: 'relative',
           overflow: 'hidden',
         }}
       >
@@ -211,11 +208,12 @@ export function ArcheryGame({ difficulty, onExit }: ArcheryGameProps) {
       <div
         style={{
           position: 'absolute',
-          bottom: 16,
+          bottom: 'max(10px, env(safe-area-inset-bottom))',
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 10,
-          padding: '0.45rem 1rem',
+          maxWidth: 'calc(100vw - 20px)',
+          padding: '0.4rem 0.85rem',
           borderRadius: 'var(--radius-md)',
           border: '1px solid rgba(217, 164, 65, 0.45)',
           background: 'rgba(28, 20, 15, 0.9)',
@@ -223,12 +221,14 @@ export function ArcheryGame({ difficulty, onExit }: ArcheryGameProps) {
           boxShadow: '0 6px 20px rgba(20, 14, 10, 0.4)',
           display: 'flex',
           alignItems: 'center',
-          gap: '0.85rem',
+          justifyContent: 'center',
+          flexWrap: 'wrap',
+          gap: '0.65rem',
           color: '#FFFBF2',
-          fontSize: '0.86rem',
+          fontSize: 'clamp(0.75rem, 2.5vw, 0.86rem)',
           fontWeight: 600,
           pointerEvents: 'none',
-          whiteSpace: 'nowrap',
+          textAlign: 'center',
         }}
       >
         <span>

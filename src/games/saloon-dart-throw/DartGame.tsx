@@ -125,14 +125,14 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
       <div
         style={{
           position: 'absolute',
-          top: 14,
-          left: 16,
-          right: 16,
+          top: 'max(10px, env(safe-area-inset-top))',
+          left: 10,
+          right: 10,
           zIndex: 10,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          gap: '0.5rem',
+          gap: '0.35rem',
           flexWrap: 'wrap',
           pointerEvents: 'none',
         }}
@@ -249,11 +249,11 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
         </div>
       </div>
 
-      {/* Borderless Transparent Stage (dartboard hangs directly on saloon wall) */}
+      {/* Borderless Responsive Contain-Fit Stage */}
       <div
         data-tour="dart-canvas"
         style={{
-          width: `min(calc(100vw - 24px), calc((100dvh - 24px) * ${DART_WIDTH / DART_HEIGHT}))`,
+          width: `min(calc(100vw - 12px), calc((100dvh - 134px) * ${DART_WIDTH / DART_HEIGHT}))`,
           aspectRatio: `${DART_WIDTH} / ${DART_HEIGHT}`,
           position: 'relative',
           overflow: 'hidden',
@@ -330,19 +330,20 @@ export function DartGame({ mode, difficulty, onExit }: DartGameProps) {
         className="coaster-surface"
         style={{
           position: 'absolute',
-          bottom: 16,
+          bottom: 'max(10px, env(safe-area-inset-bottom))',
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 10,
-          padding: '0.45rem 1rem',
+          maxWidth: 'calc(100vw - 20px)',
+          padding: '0.4rem 0.85rem',
           background: 'rgba(28, 20, 15, 0.9)',
           borderColor: 'rgba(217, 164, 65, 0.45)',
           backdropFilter: 'blur(6px)',
           boxShadow: '0 6px 20px rgba(20, 14, 10, 0.35)',
-          fontSize: '0.88rem',
+          fontSize: 'clamp(0.75rem, 2.6vw, 0.88rem)',
           fontWeight: 700,
           color: '#FFFBF2',
-          whiteSpace: 'nowrap',
+          textAlign: 'center',
           pointerEvents: 'none',
         }}
       >

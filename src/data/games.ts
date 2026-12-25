@@ -5,6 +5,12 @@ export type GameId =
   | 'saloon-quick-draw'
   | 'saloon-dart-throw'
   | 'prairie-archery'
+  | 'high-noon-duel'
+  | 'five-finger-fillet'
+  | 'horseshoe-toss'
+  | 'liars-dice'
+  | 'lasso-wrangler'
+  | 'saloon-blackjack'
   | 'connect-4'
   | 'rhythm-barista'
   | 'drift-meja-mini'
@@ -176,6 +182,138 @@ export const GAMES: GameDefinition[] = [
     isFullPlayable: true,
     accentColor: '#7A5835',
     category: { id: 'Wild West • Panah', en: 'Wild West • Archery' },
+  },
+  {
+    id: 'high-noon-duel',
+    title: 'High Noon Duel',
+    subtitle: {
+      id: 'Duel tembak cepat 1v1 di jalan kota koboi',
+      en: '1v1 sunset street quick-draw duel',
+    },
+    description: {
+      id: 'Berdiri berhadapan di jalan berdebu, tunggu sinyal DRAW!, lalu adu cepat menarik pelatuk sebelum lawan menembak duluan.',
+      en: 'Face off on a dusty frontier street, wait for the DRAW! bell, and out-draw your rival in a split-second showdown.',
+    },
+    controlsHint: {
+      id: 'Klik / Tap atau Spasi (2P: A vs L) tepat saat sinyal DRAW! muncul',
+      en: 'Click / Tap or Space (2P: A vs L) the instant DRAW! appears',
+    },
+    players: '1P/2P',
+    supports2P: true,
+    unlockedByDefault: true,
+    isFullPlayable: false,
+    accentColor: '#B84A32',
+    category: { id: 'Wild West • Duel', en: 'Wild West • Duel' },
+  },
+  {
+    id: 'five-finger-fillet',
+    title: 'Five Finger Fillet',
+    subtitle: {
+      id: 'Tusuk sela jari ritmis di meja bar saloon',
+      en: 'Rhythmic saloon table knife-between-fingers',
+    },
+    description: {
+      id: 'Tusukkan pisau ke sela-sela jari sesuai irama pola secepat mungkin tanpa mengenai tangan!',
+      en: 'Tap the rhythm pattern to stab between your spread fingers faster each round without nicking a finger!',
+    },
+    controlsHint: {
+      id: 'Tombol 1–5 atau tap celah jari yang menyala tepat pada ketukan',
+      en: 'Press 1–5 or tap the highlighted finger gaps on the beat',
+    },
+    players: '1P/2P',
+    supports2P: true,
+    unlockedByDefault: true,
+    isFullPlayable: false,
+    accentColor: '#8C1F1A',
+    category: { id: 'Wild West • Ritme', en: 'Wild West • Rhythm' },
+  },
+  {
+    id: 'horseshoe-toss',
+    title: 'Horseshoe Toss',
+    subtitle: {
+      id: 'Lempar tapal kuda ke pasak pasir saloon',
+      en: 'Backyard saloon horseshoe ringer toss',
+    },
+    description: {
+      id: 'Lempar tapal kuda besi agar melingkari pasak (Ringer) di halaman belakang saloon sambil membaca arah angin.',
+      en: 'Toss iron horseshoes onto the sandy saloon pit stake and score Ringers across 5 rounds.',
+    },
+    controlsHint: {
+      id: 'Tarik & lepas ke arah pasak untuk mengatur arah dan tenaga lemparan',
+      en: 'Drag & release toward the stake to aim and set throw power',
+    },
+    players: '1P/2P',
+    supports2P: true,
+    unlockedByDefault: true,
+    isFullPlayable: false,
+    accentColor: '#A6632C',
+    category: { id: 'Wild West • Lempar', en: 'Wild West • Toss' },
+  },
+  {
+    id: 'liars-dice',
+    title: "Liar's Dice",
+    subtitle: {
+      id: 'Adu gertak dadu khas bar Wild West',
+      en: 'Classic saloon bluffing dice showdown',
+    },
+    description: {
+      id: 'Kocok 5 dadu di balik gelas kulit, tebak jumlah mata dadu di meja, atau tuduh lawan berbohong (LIAR!).',
+      en: 'Shake 5 dice under your leather cup, bid on table totals, or call LIAR! on your rival.',
+    },
+    controlsHint: {
+      id: 'Kocok gelas, pilih tebakan jumlah & angka dadu, atau tekan LIAR!',
+      en: 'Shake cup, raise the bid, or call LIAR!',
+    },
+    players: '1P/2P',
+    supports2P: true,
+    unlockedByDefault: true,
+    isFullPlayable: false,
+    accentColor: '#7A5835',
+    category: { id: 'Wild West • Strategi', en: 'Wild West • Bluff' },
+  },
+  {
+    id: 'lasso-wrangler',
+    title: 'Lasso Wrangler',
+    subtitle: {
+      id: 'Putar & lempar laso menjerat target bergerak',
+      en: 'Spin & throw your lasso at moving ranch targets',
+    },
+    description: {
+      id: 'Putar tali laso untuk mengatur jangkauan lalu lempar tepat waktu untuk menangkap target sapi kayu & kuda liar.',
+      en: 'Hold to spin your rope lasso and release at the right moment to rope moving ranch targets.',
+    },
+    controlsHint: {
+      id: 'Tahan untuk memutar laso, arahkan ke depan target, lalu lepas',
+      en: 'Hold to spin lasso, lead the target, and release to throw',
+    },
+    players: '1P',
+    supports2P: false,
+    unlockedByDefault: true,
+    isFullPlayable: false,
+    accentColor: '#C87A32',
+    category: { id: 'Wild West • Ketangkasan', en: 'Wild West • Arcade' },
+  },
+  {
+    id: 'saloon-blackjack',
+    title: 'Saloon Blackjack 21',
+    subtitle: {
+      id: 'Adu kartu 21 melawan bandar koboi',
+      en: 'Classic 21 card game vs saloon dealer',
+    },
+    description: {
+      id: 'Dapatkan nilai kartu mendekati 21 tanpa bust melawan bandar saloon dengan taruhan koin simulasi.',
+      en: 'Beat the saloon dealer to 21 without busting using simulated frontier chips.',
+    },
+    controlsHint: {
+      id: 'Pilih HIT, STAND, atau DOUBLE untuk mengalahkan bandar',
+      en: 'Choose HIT, STAND, or DOUBLE to beat the dealer',
+    },
+    players: '1P',
+    supports2P: false,
+    unlockedByDefault: true,
+    isFullPlayable: false,
+    accentColor: '#3E6B48',
+    category: { id: 'Wild West • Kartu', en: 'Wild West • Cards' },
   },
   {
     id: 'connect-4',

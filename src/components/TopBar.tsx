@@ -71,7 +71,7 @@ export function TopBar({ onGoHome, onOpenTopUp }: TopBarProps) {
             </span>
           )}
 
-          <button
+          {/* <button
             ref={starPillRef}
             type="button"
             className="star-pill"
@@ -85,7 +85,7 @@ export function TopBar({ onGoHome, onOpenTopUp }: TopBarProps) {
             <Star size={16} fill="var(--accent-star)" color="var(--accent-star)" />
             <span className="font-mono-num">{displayStars}</span>
             <span className="star-pill-plus">+ {t.topUp}</span>
-          </button>
+          </button> */}
 
           <button
             type="button"

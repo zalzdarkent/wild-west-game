@@ -683,3 +683,24 @@
     display: none;
   }
 }
+
+/* Mobile & Tablet In-Game Crowd & HUD Responsiveness */
+@media (max-width: 1024px) {
+  .saloon-crowd-flank {
+    opacity: 0.85;
+    transform: scale(0.82);
+    transform-origin: bottom center;
+  }
+  .saloon-crowd-left {
+    transform-origin: bottom left;
+  }
+  .saloon-crowd-right {
+    transform-origin: bottom right;
+  }
+}
+
+@media (max-width: 640px) {
+  .saloon-crowd-flank {
+    display: none !important;
+  }
+}

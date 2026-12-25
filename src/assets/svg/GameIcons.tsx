@@ -135,6 +135,12 @@ export function GameIcon({ gameId, className = '' }: GameIconProps) {
         </svg>
       );
 
+    case 'high-noon-duel':
+    case 'five-finger-fillet':
+    case 'horseshoe-toss':
+    case 'liars-dice':
+    case 'lasso-wrangler':
+    case 'saloon-blackjack':
     case 'connect-4':
       return (
         <svg viewBox="0 0 120 120" fill="none" className={className} aria-hidden="true">
